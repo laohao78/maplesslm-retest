@@ -8,7 +8,9 @@
 set -u
 
 WS="/home/dfyx/th_workspace/projects/visualizer_ws"
-BAG="${1:-$WS/../bags/maplesslm_out_check.000.bag}"
+# 默认用原始包（话题全，含感知车道线和交通标志）；
+# 只看我们自己跑出的结果时，另传 bags/maplesslm_out_check.000.bag
+BAG="${1:-$WS/../bags/original/00004-car001.006.20261026173558_1793007358894233344.bag}"
 
 source /opt/ros/noetic/setup.bash
 source "$WS/devel/setup.bash"
