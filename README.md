@@ -18,7 +18,7 @@ th_workspace/
 |---|---|
 | [docs/](docs) | 全部文档，见下表 |
 | [scripts/](scripts) | 全部脚本，见下表 |
-| [projects/](projects) | `visualizer_ws/`（可视化工作区）、`bags/`（转换后的 ROS 包）、`我的改动.md`（对副本做过什么） |
+| [projects/](projects) | `visualizer_ws/`（可视化工作区）、`bags/`（转换后的 ROS 包）、`smoke_test-tunnel_toolkit-2026-10-29/`（隧道工具包冒烟测试输出）、`我的改动.md`（对副本做过什么） |
 | [refs/](refs) | [段钧珂交接/](refs/段钧珂交接)、[行车融合定位学习资料/](refs/行车融合定位学习资料)、[SenseautoViewer/](refs/SenseautoViewer-ubuntu2004-0.47.1-20251121) —— **只读基线，不修改** |
 | `.build/` | Pangolin v0.6 源码与安装产物（用户目录，不污染系统） |
 
@@ -29,6 +29,7 @@ th_workspace/
 | [上手命令.md](docs/上手命令.md) | 本机已验证可执行的命令，按场景分节 |
 | [接手工作手册.md](docs/接手工作手册.md) | 接手工作的执行记录：环境体检、RSCL→ROS 转换、可视化、各工具跑法 |
 | [bag话题字典.md](docs/bag话题字典.md) | 包里 79 个话题的类型、频率、归属与是否该看 |
+| [道路id说明.md](docs/道路id说明.md) | 路网/路段/车道/车道线四层 id 的位拼接规则（实测反推） |
 | [工作总结-2026-10-29.md](docs/工作总结-2026-10-29.md) | maplesslm 升级与环境搭建的完整记录 |
 | [A02-006与传感器方案说明.md](docs/A02-006与传感器方案说明.md) | 车辆号、三个 config、方案归属的完整解释 |
 | [段钧珂工作解读.md](docs/段钧珂工作解读.md) | 交接材料的梳理：他做了什么、工具清单、接手顺序 |

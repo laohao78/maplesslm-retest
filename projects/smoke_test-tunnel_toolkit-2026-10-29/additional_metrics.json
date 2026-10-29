@@ -1,0 +1,360 @@
+{
+  "topic_frequency": {
+    "online_map": {
+      "samples": 0,
+      "mean_hz": 0.0,
+      "median_hz": 0.0,
+      "max_gap_ms": 0.0,
+      "interruptions_over_200ms": 0
+    },
+    "scene_map": {
+      "samples": 1622,
+      "mean_hz": 13.517381302999654,
+      "median_hz": 14.524319719646233,
+      "max_gap_ms": 195.45602798461914,
+      "interruptions_over_200ms": 0
+    },
+    "online_laneline_pc": {
+      "samples": 0,
+      "mean_hz": 0.0,
+      "median_hz": 0.0,
+      "max_gap_ms": 0.0,
+      "interruptions_over_200ms": 0
+    },
+    "perception_laneline_pc": {
+      "samples": 1037,
+      "mean_hz": 8.641117277784064,
+      "median_hz": 9.047676982082843,
+      "max_gap_ms": 271.209716796875,
+      "interruptions_over_200ms": 21
+    },
+    "road_geometry": {
+      "samples": 1037,
+      "mean_hz": 8.641117277784064,
+      "median_hz": 9.047676982082843,
+      "max_gap_ms": 271.209716796875,
+      "interruptions_over_200ms": 21
+    },
+    "object_nv": {
+      "samples": 1037,
+      "mean_hz": 8.641729168802298,
+      "median_hz": 9.097099181342104,
+      "max_gap_ms": 270.53356170654297,
+      "interruptions_over_200ms": 19
+    },
+    "object_fov120": {
+      "samples": 0,
+      "mean_hz": 0.0,
+      "median_hz": 0.0,
+      "max_gap_ms": 0.0,
+      "interruptions_over_200ms": 0
+    },
+    "road_sem_fov120": {
+      "samples": 1200,
+      "mean_hz": 10.001957157227338,
+      "median_hz": 10.0009394574514,
+      "max_gap_ms": 151.07202529907227,
+      "interruptions_over_200ms": 0
+    },
+    "road_sem_fov30": {
+      "samples": 1200,
+      "mean_hz": 10.000060780205024,
+      "median_hz": 9.913057864521909,
+      "max_gap_ms": 148.15092086791992,
+      "interruptions_over_200ms": 0
+    }
+  },
+  "online_map": {
+    "frames": 0,
+    "line_count": null,
+    "lane_count": null,
+    "lane_link_count": null,
+    "section_count": null,
+    "cur_lane_id_unique": 0,
+    "cur_lane_id_changes": 0,
+    "non_empty_ratio": 0.0
+  },
+  "scene_map": {
+    "frames": 1622,
+    "line_count": {
+      "mean": 30.857583230579532,
+      "median": 31.0,
+      "std": 13.897460087077997,
+      "min": 6.0,
+      "max": 58.0,
+      "p95": 53.0,
+      "rmse": 33.84272210836576
+    },
+    "lane_count": {
+      "mean": 20.569667077681874,
+      "median": 21.0,
+      "std": 9.309701780299658,
+      "min": 3.0,
+      "max": 40.0,
+      "p95": 34.0,
+      "rmse": 22.57834694845449
+    },
+    "lane_link_count": {
+      "mean": 17.105425400739826,
+      "median": 18.0,
+      "std": 9.220446247952934,
+      "min": 0.0,
+      "max": 37.0,
+      "p95": 30.0,
+      "rmse": 19.43224658014777
+    },
+    "section_count": {
+      "mean": 6.829839704069051,
+      "median": 7.0,
+      "std": 3.027314591589502,
+      "min": 1.0,
+      "max": 13.0,
+      "p95": 11.0,
+      "rmse": 7.470699031531703
+    },
+    "cur_lane_id_unique": 18,
+    "cur_lane_id_changes": 18,
+    "non_empty_ratio": 1.0
+  },
+  "perception_road_geometry": {
+    "frames": 1037,
+    "availability_ratio": 1.0,
+    "laneline_count": {
+      "mean": 7.106075216972035,
+      "median": 7.0,
+      "std": 1.5289970386491134,
+      "min": 6.0,
+      "max": 14.0,
+      "p95": 11.0,
+      "rmse": 7.268709440709672
+    },
+    "centerline_count": {
+      "mean": 3.3375120540019285,
+      "median": 3.0,
+      "std": 0.47286115023897646,
+      "min": 3.0,
+      "max": 4.0,
+      "p95": 4.0,
+      "rmse": 3.3708432740211314
+    },
+    "lane_confidence": {
+      "mean": 0.8021821707461991,
+      "median": 0.8048025568326315,
+      "std": 0.0930070129276294,
+      "min": 0.507516439471926,
+      "max": 0.9710835644177028,
+      "p95": 0.935507337252299,
+      "rmse": 0.8075559048863457
+    },
+    "low_conf_frames_lt_0_3": 0
+  },
+  "objects": {
+    "object_nv": {
+      "frames": 1037,
+      "object_count": {
+        "mean": 3.575699132111861,
+        "median": 4.0,
+        "std": 2.549662487945998,
+        "min": 0.0,
+        "max": 10.0,
+        "p95": 8.0,
+        "rmse": 4.391628750910588
+      },
+      "moving_object_count": {
+        "mean": 3.2941176470588234,
+        "median": 4.0,
+        "std": 2.3672659420016795,
+        "min": 0.0,
+        "max": 10.0,
+        "p95": 7.0,
+        "rmse": 4.056495915544038
+      },
+      "availability_ratio": 0.7762777242044359
+    },
+    "object_fov120": {
+      "frames": 0,
+      "object_count": null,
+      "moving_object_count": null,
+      "availability_ratio": 0.0
+    }
+  },
+  "road_semantics": {
+    "road_sem_fov120": {
+      "frames": 1200,
+      "traffic_light_count": {
+        "mean": 0.0,
+        "median": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "p95": 0.0,
+        "rmse": 0.0
+      },
+      "traffic_sign_count": {
+        "mean": 0.0,
+        "median": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "p95": 0.0,
+        "rmse": 0.0
+      },
+      "road_marker_count": {
+        "mean": 0.20583333333333334,
+        "median": 0.0,
+        "std": 0.683227125892668,
+        "min": 0.0,
+        "max": 4.0,
+        "p95": 2.0,
+        "rmse": 0.7135591542869215
+      },
+      "static_obstacle_count": {
+        "mean": 0.0,
+        "median": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "p95": 0.0,
+        "rmse": 0.0
+      }
+    },
+    "road_sem_fov30": {
+      "frames": 1200,
+      "traffic_light_count": {
+        "mean": 0.0,
+        "median": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "p95": 0.0,
+        "rmse": 0.0
+      },
+      "traffic_sign_count": {
+        "mean": 0.0,
+        "median": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "p95": 0.0,
+        "rmse": 0.0
+      },
+      "road_marker_count": {
+        "mean": 0.21833333333333332,
+        "median": 0.0,
+        "std": 0.4679713903885816,
+        "min": 0.0,
+        "max": 2.0,
+        "p95": 1.0,
+        "rmse": 0.5163977794943222
+      },
+      "static_obstacle_count": {
+        "mean": 0.0,
+        "median": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "p95": 0.0,
+        "rmse": 0.0
+      }
+    }
+  },
+  "map_perception_laneline_chamfer": {
+    "matched_frames": 0,
+    "mean_distance_m": null,
+    "rmse_distance_m": null,
+    "p95_distance_m": null,
+    "time_diff_ms": null,
+    "assumption": "Computed between /maplesslm/scene_navi_map_online/laneline and /perception/nv_cameras/road_geometry/laneline under same local-frame assumption."
+  },
+  "vehicle_comfort": {
+    "frames": 11990,
+    "speed_mps": {
+      "mean": 12.722609885202237,
+      "median": 14.463889122009277,
+      "std": 3.2502434835093346,
+      "min": 5.199999809265137,
+      "max": 15.63888931274414,
+      "p95": 15.475000381469727,
+      "rmse": 13.131217955435078
+    },
+    "speed_kph": {
+      "mean": 45.80139558672805,
+      "median": 52.0700008392334,
+      "std": 11.700876540633605,
+      "min": 18.719999313354492,
+      "max": 56.300001525878905,
+      "p95": 55.710001373291014,
+      "rmse": 47.27238463956628
+    },
+    "abs_lateral_accel_mps2": {
+      "mean": 0.3291408644030624,
+      "median": 0.2999998927116394,
+      "std": 0.18460871843134663,
+      "min": 8.754432201385498e-08,
+      "max": 1.4199998378753662,
+      "p95": 0.7100000977516174,
+      "rmse": 0.377377910774941
+    },
+    "abs_longitudinal_accel_mps2": {
+      "mean": 0.534798150292106,
+      "median": 0.44999998807907104,
+      "std": 0.5308391962445579,
+      "min": 0.0,
+      "max": 4.170000076293945,
+      "p95": 1.350000023841858,
+      "rmse": 0.7535245940415125
+    },
+    "abs_lateral_jerk_mps3": {
+      "mean": 1.751876959247385,
+      "median": 0.0,
+      "std": 54.7520409680353,
+      "min": 0.0,
+      "max": 5991.866071428572,
+      "p95": 4.709207445057579,
+      "rmse": 54.78006081637513
+    },
+    "abs_yaw_rate_degps": {
+      "mean": 31.73839865881984,
+      "median": 12.604756382100753,
+      "std": 60.560304533792085,
+      "min": 0.0003147223103494938,
+      "max": 411.95633012847253,
+      "p95": 167.04580470835046,
+      "rmse": 68.3730680505988
+    },
+    "abs_steer_angle_deg": {
+      "mean": 3.411201057748386,
+      "median": 1.3000000715255737,
+      "std": 7.247519627459962,
+      "min": 0.0,
+      "max": 56.900001525878906,
+      "p95": 17.80000114440918,
+      "rmse": 8.010170622827024
+    },
+    "abs_steer_rate_degps": {
+      "mean": 3.698748957464554,
+      "median": 0.0,
+      "std": 12.126384364998081,
+      "min": 0.0,
+      "max": 136.0,
+      "p95": 20.0,
+      "rmse": 12.677931283060932
+    },
+    "brake_decel_mps2": {
+      "mean": -0.08145537713450925,
+      "median": -0.08999999612569809,
+      "std": 0.749109027686425,
+      "min": -4.170000076293945,
+      "max": 1.5899999141693115,
+      "p95": 1.1699999570846558,
+      "rmse": 0.7535245940415125
+    },
+    "hard_brake_frames_decel_gt_2_5": 0,
+    "auto_enable_ratio": 0.7085904920767306
+  },
+  "limitations": [
+    "No manual annotation or independent ground truth exists for perception precision/recall/F1; perception metrics are availability and stability metrics.",
+    "Map-perception laneline Chamfer assumes online map projection and perception laneline point clouds are in the same local coordinate frame.",
+    "No planning trajectory topic is present in the merged ROS bag, so route following and trajectory tracking error are not evaluated."
+  ]
+}
