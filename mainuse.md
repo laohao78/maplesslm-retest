@@ -307,7 +307,27 @@ rosbag info <输出目录>/xxx.bag
 
 ---
 
-## 11. 相关文档
+## 11. 工作区版本管理（git）
+
+整个 `th_workspace/` 是一个 git 仓库，2026-10-29 初始化。
+
+```bash
+cd /home/dfyx/th_workspace
+
+git status                  # 看改了什么
+git diff                    # 看具体改动
+git log --oneline           # 提交历史
+git add -A && git commit -m "说明"   # 提交
+git show --stat HEAD        # 最近一次提交改了哪些文件
+```
+
+**不入库的东西**（见 `.gitignore`）：`.build/`、`SenseautoViewer/`、`段钧珂交接/`、`projects/bags/`、catkin 的 `build|devel|install`、88 M 的 `dae/` 车辆模型、所有 `*.bag` / `*.rsclbag`。入库的是文档、脚本、源码，约 3.7 MB。
+
+> `段钧珂交接/` 被排除是刻意的 —— 它是只读基线，不该被本地改动污染。真要备份原件，单独打包更合适。
+
+---
+
+## 12. 相关文档
 
 | 文档 | 内容 |
 |---|---|

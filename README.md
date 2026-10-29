@@ -32,6 +32,14 @@
 | [rscl2ros.sh](rscl2ros.sh) | rsclbag → ROS bag 转换（封装 `msg_transform`，自动处理 6 个环境坑） |
 | [projects/run_visualizer.sh](projects/run_visualizer.sh) | 起 RViz 看 `scene_navi_map`（自动 roscore + 回放 + 节点） |
 
+## 版本管理
+
+整个工作区是 git 仓库（2026-10-29 初始化，首次提交 `b1bb137`）。入库的是文档、脚本、源码，约 3.7 MB；`.build/`、`段钧珂交接/`、`projects/bags/`、catkin 编译产物、`dae/` 模型都在 `.gitignore` 里。
+
+```bash
+cd /home/dfyx/th_workspace && git status && git log --oneline
+```
+
 ## 环境现状
 
 | 项 | 状态 |
