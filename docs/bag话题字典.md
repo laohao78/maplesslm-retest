@@ -73,6 +73,48 @@
 
 > 两个话题类型相同，靠 `mapType` 字段区分。比 `scene_navi_map` 和 `_online` 的差异，就是融合算法做到的事。
 
+### 3.1 摊平出来的点云话题（本包有）
+
+`scene_navi_map` 里的几何被另外摊平成 PointCloud2，方便 RViz 直接加：
+
+| 话题 | 频率 | 来源 |
+|---|---|---|
+| `/maplesslm/scene_navi_map/laneline` | 14.5 | `roadStructure.lines` |
+| `/maplesslm/scene_navi_map/centerline` | 14.5 | `roadStructure.lanes` 中心线 |
+| `/maplesslm/scene_navi_map/stopline` | 14.5 | `roadStructure.stopLines` |
+| `/maplesslm/scene_navi_map/crosswalk` | 14.5 | `roadStructure.crossWalks` |
+
+同样的还有 LD 先验 `1 Hz` 的 `/ehr/ldmap/{laneline,stopline,crosswalk}`、感知 `9 Hz` 的
+`/perception/nv_cameras/road_geometry/{laneline,stopline,crosswalk}`。
+
+## 3b. 红绿灯 / 停止线：当前这个包全空
+
+`00004-car001.006` 是 1.5 km 城市直行段，**全程没有路口**，所以这几类要素一个都没有 —— 不是可视化漏了。
+
+`roadStructure`（`/maplesslm/scene_navi_map`，1622 帧）非空帧统计：
+
+| 字段 | 非空帧 | 总个数 |
+|---|---|---|
+| `lines` 车道线 | 1622 | 50051 |
+| `trafficSigns` 交通标志 | 646 | 1116 |
+| `roadMarkers` 路面标记 | 1483 | 3798 |
+| `lanes` / `sections` | 1622 | 33364 / 11078 |
+| `stopLines` 停止线 | **0** | **0** |
+| `trafficLights` 红绿灯 | **0** | **0** |
+| `crossWalks` 斑马线 | **0** | **0** |
+| `junctions` 路口 | **0** | **0** |
+| `areas` / `poles` / `speedBumps` | **0** | **0** |
+
+点云话题也一致：`/maplesslm/scene_navi_map/stopline`（1622 帧）、`/ehr/ldmap/stopline`（120 帧）、
+`.../crosswalk` 全部是**空点云**；只有 `/perception/nv_cameras/road_geometry/stopline` 在 1037 帧里
+有 6 帧非空（最多 16 点），是感知的零星检出。
+
+**全包 79 个话题里没有任何红绿灯话题。**
+
+要看红绿灯，得换成带路口场景的包；停止线在同一批包里。注意 `traffic_light_visualizer` 本身
+**只读 `roadStructure.trafficLights`，不画停止线**（`traffic_light_visualizer.cpp:580` 是全工具唯一的
+语义要素读取处）—— 就算有停止线它也显示不出来，得另加订阅。
+
 ## 4. 地图与导航（8 个）
 
 | 话题 | 类型 | 频率 | 是什么 | |
