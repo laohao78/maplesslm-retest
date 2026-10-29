@@ -3,10 +3,10 @@
 .build/
 
 # 可视化工具的 appimage/二进制分发目录
-SenseautoViewer-ubuntu2004-0.47.1-20251121/
+refs/SenseautoViewer-ubuntu2004-0.47.1-20251121/
 
 # 交接原件：只读基线，从未修改，且 202 MB
-段钧珂交接/
+refs/段钧珂交接/
 
 # 转换后的数据包（704 MB，可随时用 rscl2ros.sh 重新生成）
 projects/bags/

@@ -13,7 +13,7 @@
 #   6. 提示输出体积约为输入的 2 倍（rsclbag 压缩、ROS bag 不压缩）
 set -uo pipefail
 
-TOOL_DIR="/home/dfyx/th_workspace/段钧珂交接/02_脚本与工具/usharing_ros_rscl_transform"
+TOOL_DIR="/home/dfyx/th_workspace/refs/段钧珂交接/02_脚本与工具/usharing_ros_rscl_transform"
 MSGS_LIB="/home/dfyx/senseauto-msgs-V2.15.0-2026-06-15-x86-Linux/opt/senseauto/tmp/senseauto-msgs/lib"
 
 if [ "$#" -lt 1 ]; then

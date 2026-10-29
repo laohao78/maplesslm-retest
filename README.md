@@ -4,37 +4,55 @@
 
 ## 目录结构
 
-| 路径 | 内容 |
-|---|---|
-| [行车融合定位学习资料/](行车融合定位学习资料/) | 设计文档笔记、总框图、概念梳理、讲解稿（有独立 README 索引） |
-| [段钧珂交接/](段钧珂交接/) | 交接资料：脚本工具、使用说明（**只读基线，不修改**） |
-| [projects/](projects/) | 从交接件拷出、可自由修改的工程：可视化工作区、转换后的 bag |
-| [2026-10-29-工作总结.md](2026-10-29-工作总结.md) | maplesslm 升级与环境搭建的完整记录 |
-| [A02-006与传感器方案说明.md](A02-006与传感器方案说明.md) | 车辆号、三个 config、方案归属的完整解释 |
-| [段钧珂工作内容与交接解读.md](段钧珂工作内容与交接解读.md) | 交接材料的梳理：他做了什么、工具清单、接手顺序 |
-| [odom对比结果_2026-10-29.md](odom对比结果_2026-10-29.md) | 新旧版本定位结果的定量对比与结论 |
-| [scene_navi_map几何对比_2026-10-29.md](scene_navi_map几何对比_2026-10-29.md) | 两份地图车道线几何的一致性对比 |
-| [bag话题字典.md](bag话题字典.md) | 包里 79 个话题的类型、频率、归属与是否该看 |
-| [接手工作手册.md](接手工作手册.md) | 接手段钧珂工作的执行记录：环境体检、RSCL→ROS 转换、各工具跑法 |
-| `*.sh` | 本次新增的运行/验证/安装脚本，见下表 |
-| `.build/` | Pangolin v0.6 源码与安装产物（用户目录，不污染系统） |
-| [要求.md](要求.md) | 当日资料清单与待办 |
+```
+th_workspace/
+├── README.md      ← 唯一入口
+├── docs/          文档
+├── scripts/       可执行脚本
+├── projects/      可自由修改的工程与数据
+├── refs/          参考资料（只读）
+└── .build/        Pangolin 编译产物
+```
 
-## 脚本
+| 目录 | 内容 |
+|---|---|
+| [docs/](docs) | 全部文档，见下表 |
+| [scripts/](scripts) | 全部脚本，见下表 |
+| [projects/](projects) | `visualizer_ws/`（可视化工作区）、`bags/`（转换后的 ROS 包）、`我的改动.md`（对副本做过什么） |
+| [refs/](refs) | [段钧珂交接/](refs/段钧珂交接)、[行车融合定位学习资料/](refs/行车融合定位学习资料)、[SenseautoViewer/](refs/SenseautoViewer-ubuntu2004-0.47.1-20251121) —— **只读基线，不修改** |
+| `.build/` | Pangolin v0.6 源码与安装产物（用户目录，不污染系统） |
+
+### 文档（docs/）
+
+| 文档 | 内容 |
+|---|---|
+| [上手命令.md](docs/上手命令.md) | 本机已验证可执行的命令，按场景分节 |
+| [接手工作手册.md](docs/接手工作手册.md) | 接手工作的执行记录：环境体检、RSCL→ROS 转换、可视化、各工具跑法 |
+| [bag话题字典.md](docs/bag话题字典.md) | 包里 79 个话题的类型、频率、归属与是否该看 |
+| [工作总结-2026-10-29.md](docs/工作总结-2026-10-29.md) | maplesslm 升级与环境搭建的完整记录 |
+| [A02-006与传感器方案说明.md](docs/A02-006与传感器方案说明.md) | 车辆号、三个 config、方案归属的完整解释 |
+| [段钧珂工作解读.md](docs/段钧珂工作解读.md) | 交接材料的梳理：他做了什么、工具清单、接手顺序 |
+| [对比-odom-2026-10-29.md](docs/对比-odom-2026-10-29.md) | 新旧版本定位结果的定量对比与结论 |
+| [对比-scene_navi_map-2026-10-29.md](docs/对比-scene_navi_map-2026-10-29.md) | 两份地图车道线几何的一致性对比 |
+| [要求.md](docs/要求.md) | 当日资料清单与待办 |
+
+### 脚本（scripts/）
 
 | 脚本 | 作用 |
 |---|---|
-| [update_maplesslm.sh](update_maplesslm.sh) | 用 pkm 安装新版 maplesslm 到 `/opt/senseauto_active/`，需 sudo |
-| [run_new_maplesslm_test.sh](run_new_maplesslm_test.sh) | 回放 bag 并启动 maplesslm。用法：`bash run_new_maplesslm_test.sh <bag> [运行秒数]`，车辆号用 `VEHICLE_ID=A02-006` 覆盖 |
-| [verify_maplesslm_outputs.sh](verify_maplesslm_outputs.sh) | 边跑边录制输出话题，跑完打印各通道条数 |
-| [check_maplesslm_outputs.sh](check_maplesslm_outputs.sh) | 运行期间检查输出话题是否有数据 |
-| [add_a02006_scheme.sh](add_a02006_scheme.sh) | 给 `vehicle_list.yaml` 补 `A02-006: GAC_A02` 映射，需 sudo |
-| [rscl2ros.sh](rscl2ros.sh) | rsclbag → ROS bag 转换（封装 `msg_transform`，自动处理 6 个环境坑） |
-| [projects/run_visualizer.sh](projects/run_visualizer.sh) | 起 RViz 看 `scene_navi_map`（自动 roscore + 回放 + 节点） |
+| [update_maplesslm.sh](scripts/update_maplesslm.sh) | 用 pkm 安装新版 maplesslm 到 `/opt/senseauto_active/`，需 sudo |
+| [run_new_maplesslm_test.sh](scripts/run_new_maplesslm_test.sh) | 回放 bag 并启动 maplesslm。用法：`bash run_new_maplesslm_test.sh <bag> [运行秒数]`，车辆号用 `VEHICLE_ID=A02-006` 覆盖 |
+| [verify_maplesslm_outputs.sh](scripts/verify_maplesslm_outputs.sh) | 边跑边录制输出话题，跑完打印各通道条数 |
+| [check_maplesslm_outputs.sh](scripts/check_maplesslm_outputs.sh) | 运行期间检查输出话题是否有数据 |
+| [add_a02006_scheme.sh](scripts/add_a02006_scheme.sh) | 给 `vehicle_list.yaml` 补 `A02-006: GAC_A02` 映射，需 sudo |
+| [rscl2ros.sh](scripts/rscl2ros.sh) | rsclbag → ROS bag 转换（封装 `msg_transform`，自动处理 6 个环境坑） |
+| [run_visualizer.sh](scripts/run_visualizer.sh) | 起 RViz 看 `scene_navi_map`（自动 roscore + 回放 + 节点） |
+| [compare_odom.py](scripts/compare_odom.py) | 对比两个包的定位结果 |
+| [compare_maps.py](scripts/compare_maps.py) | 对比两个包的地图几何 |
 
 ## 版本管理
 
-整个工作区是 git 仓库（2026-10-29 初始化，首次提交 `b1bb137`）。入库的是文档、脚本、源码，约 3.7 MB；`.build/`、`段钧珂交接/`、`projects/bags/`、catkin 编译产物、`dae/` 模型都在 `.gitignore` 里。
+整个工作区是 git 仓库（2026-10-29 初始化）。入库的是文档、脚本、源码；`.build/`、`refs/段钧珂交接/`、`refs/SenseautoViewer-*/`、`projects/bags/`、catkin 编译产物、`dae/` 模型都在 `.gitignore` 里。
 
 ```bash
 cd /home/dfyx/th_workspace && git status && git log --oneline
@@ -46,7 +64,7 @@ cd /home/dfyx/th_workspace && git status && git log --oneline
 |---|---|
 | maplesslm | `0.261029.0915+eb5b926.dirty`（`/opt/senseauto_active/senseauto-maplesslm`） |
 | 运行 DAG | `rscl_maplesslm_nop_sdmap.dag` |
-| libpangolin.so | 本机原本缺失，已编译 v0.6 到 [.build/pangolin-install/lib/](.build/pangolin-install/lib/) |
+| libpangolin.so | 本机原本缺失，已编译 v0.6 到 [.build/pangolin-install/lib/](.build/pangolin-install/lib) |
 | `/tmp/logs` | 已 `chmod 777`，之前满屏 `Permission denied` 的问题消失 |
 | `vehicle_list.yaml` | 已补 `A02-006: GAC_A02`（vendored 配置，模块更新后需重跑脚本） |
 
@@ -54,14 +72,14 @@ cd /home/dfyx/th_workspace && git status && git log --oneline
 
 ```bash
 # 1. 跑模块（默认 A02-006，跑完整 bag）
-bash /home/dfyx/th_workspace/run_new_maplesslm_test.sh \
+bash /home/dfyx/th_workspace/scripts/run_new_maplesslm_test.sh \
   "/home/dfyx/下载/00004-car001.006.20261026173558_1793007358894233344.rsclbag"
 
 # 2. 只跑 60 秒
-bash /home/dfyx/th_workspace/run_new_maplesslm_test.sh "" 60
+bash /home/dfyx/th_workspace/scripts/run_new_maplesslm_test.sh "" 60
 
 # 3. 换车辆标定
-VEHICLE_ID=A02-612 bash /home/dfyx/th_workspace/run_new_maplesslm_test.sh "" 60
+VEHICLE_ID=A02-612 bash /home/dfyx/th_workspace/scripts/run_new_maplesslm_test.sh "" 60
 ```
 
 脚本内部已处理两个关键点：
@@ -107,7 +125,7 @@ sudo cp -a /opt/senseauto_active/senseauto-vehicle-config/sensor_scheme/vehicle_
 
 ### 位姿（odom）
 
-详见 [odom对比结果_2026-10-29.md](odom对比结果_2026-10-29.md)
+详见 [odom对比结果_2026-10-29.md](docs/对比-odom-2026-10-29.md)
 
 | 指标 | 结果 | 判读 |
 |---|---|---|
@@ -119,7 +137,7 @@ sudo cp -a /opt/senseauto_active/senseauto-vehicle-config/sensor_scheme/vehicle_
 
 ### 地图几何（scene_navi_map）
 
-详见 [scene_navi_map几何对比_2026-10-29.md](scene_navi_map几何对比_2026-10-29.md)
+详见 [scene_navi_map几何对比_2026-10-29.md](docs/对比-scene_navi_map-2026-10-29.md)
 
 | 指标 | 结果 | 判读 |
 |---|---|---|
