@@ -1,0 +1,65 @@
+Panels:
+  - Class: rviz/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Background Color: 38; 38; 38
+    Fixed Frame: base_link
+    Frame Rate: 30
+  Displays:
+    - Class: rviz/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 5
+      Plane Cell Count: 40
+    - Class: rviz/MarkerArray
+      Name: Traffic Lights
+      Enabled: true
+      Marker Topic: /traffic_light_visualizer/markers
+      Queue Size: 10
+    - Class: rviz/MarkerArray
+      Name: Ego Vehicle
+      Enabled: true
+      Marker Topic: /traffic_light_visualizer/ego_vehicle_marker
+      Queue Size: 1
+    - Class: scene_traffic_light_visualizer/TrafficLightInfoOverlay
+      Name: Traffic Light Lane IDs
+      Enabled: true
+      Topic: /traffic_light_visualizer/traffic_light_info
+      Position: Top Left
+    - Class: scene_traffic_light_visualizer/TrafficLightInfoOverlay
+      Name: Traffic Sign Lane IDs
+      Enabled: true
+      Topic: /traffic_light_visualizer/traffic_sign_info
+      Position: Bottom Left
+    - Class: rviz/MarkerArray
+      Name: Perception Lane Lines
+      Enabled: true
+      Marker Topic: /traffic_light_visualizer/perception_lane_markers
+      Queue Size: 10
+    - Class: rviz/PointCloud2
+      Name: Stop Lines
+      Enabled: true
+      Topic: /maplesslm/scene_navi_map/stopline
+      Size (Pixels): 4
+      Style: Points
+  Enabled: true
+  Name: root
+  Tools:
+    - Class: rviz/Interact
+    - Class: rviz/MoveCamera
+    - Class: rviz/Select
+  Views:
+    Current:
+      Class: rviz/Orbit
+      Distance: 28
+      Focal Point:
+        X: 130
+        Y: -5
+        Z: 5
+      Pitch: 0.38
+      Yaw: 3.14
+Window Geometry:
+  Height: 900
+  Width: 1440

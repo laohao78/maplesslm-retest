@@ -1,0 +1,11 @@
+float32 x
+float32 y
+uint8 nextSegmentLaneLineType
+uint8 nextSegmentLaneLineColor
+float32 nextSegmentLaneLineWidth
+float32 nextSegmentLaneLineTypeConfidence
+float32 nextSegmentLaneLineColorConfidence
+float32 nextSegmentLaneLineWidthConfidence
+uint8 pointType
+float32 nextSegmentLaneLineWidthLeft
+float32 nextSegmentLaneLineWidthRight

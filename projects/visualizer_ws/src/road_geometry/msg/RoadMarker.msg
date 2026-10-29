@@ -1,0 +1,11 @@
+uint64 id
+float32[] confidence
+uint32 type
+uint64 imagePointNum
+Point2f[] imagePoints
+uint64 worldPointNum
+Point2f[] worldPoints
+uint64 confNum
+uint8 keyPointTypesNum
+int8[] keyPointTypes
+float32 heading

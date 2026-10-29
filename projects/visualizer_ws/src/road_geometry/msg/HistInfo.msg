@@ -1,0 +1,7 @@
+int16 sensorId
+uint32 obstacleId
+TimeStamp rawSensorCaptureTimestamp
+TimeStamp sensorPerceptionCaptureTimestamp
+TimeStamp sensorPerceptionOutputTimestamp
+TimeStamp fusionCaptureTimestamp
+TimeStamp fusionOutputTimestamp

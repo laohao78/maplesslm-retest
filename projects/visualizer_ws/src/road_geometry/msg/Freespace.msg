@@ -1,0 +1,15 @@
+int32 id
+Point2f[] imagePoints
+Point2f[] worldPoints
+Point2f cameraOpticalCenter
+float32[] angleResults
+float32[] rangeResults
+float32[] confidence
+int32 col
+int32 row
+float32 resolution
+uint8[] occupancyGrid
+uint16 width
+uint16 height
+bool[] bitMap
+HistInfo[] histInfoVector

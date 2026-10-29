@@ -1,0 +1,10 @@
+float32 confidence
+Point2f startPoint
+Point2f endPoint
+Point2f[] pointsBv
+Point2f[] sampledPointsBv
+Point2f[] imagePoints
+int16 fittingDegree
+float32[] polyfitCoefficients
+int32 trackId
+int32 trackAge

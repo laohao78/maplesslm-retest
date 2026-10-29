@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>scene_traffic_light_visualizer</name>
+  <version>0.1.0</version>
+  <description>RViz visualization for traffic lights in scene_navimap/SceneNaviMap.</description>
+  <maintainer email="djk@example.com">djk</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <depend>roscpp</depend>
+  <depend>scene_navimap</depend>
+  <depend>road_geometry</depend>
+  <depend>geometry_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>rviz</depend>
+  <depend>pluginlib</depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>rosbag</exec_depend>
+  <exec_depend>visualization_msgs</exec_depend>
+  <export>
+    <rviz plugin="${prefix}/plugin_description.xml"/>
+  </export>
+</package>

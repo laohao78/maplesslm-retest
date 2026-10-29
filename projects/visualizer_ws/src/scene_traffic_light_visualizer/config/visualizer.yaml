@@ -1,0 +1,51 @@
+# rosbag 播放参数
+# 更换数据包
+bag_path: "/home/dfyx/th_workspace/projects/bags/maplesslm_out_check.000.bag"
+bag_playback_rate: 1.0
+
+# 坐标系与输入话题
+frame_id: base_link
+input_topic: /maplesslm/scene_navi_map
+perception_topic: /perception/nv_cameras/road_geometry
+
+# 虚线样式（单位：米）
+# 普通黄/白车道线间隔较小，绿色中心线间隔较大。
+lane_dash_length: 2.0
+lane_dash_gap: 1.2
+centerline_dash_length: 2.0
+centerline_dash_gap: 3.0
+
+# 红绿灯显示参数
+flash_hz: 2.0
+front_gap: 0.10
+face_offset_sign: 1.0
+dark_alpha: 0.32
+
+# base_link 坐标轴
+show_base_link_axes: true
+axes_length: 4.0
+
+# 本体车辆模型
+# Foxglove Desktop 与 ROS 在同一台机器时直接使用 file://，避免 package:// 解析失败。
+# 不要改成 Audi_R8_fixed/complete，它们会造成 RViz/OGRE 渲染卡顿。
+show_ego_vehicle: true
+ego_vehicle_mesh: "file:///home/dfyx/th_workspace/projects/visualizer_ws/src/scene_traffic_light_visualizer/dae/models/car1.dae"
+ego_vehicle_mesh_scale: 0.7
+ego_vehicle_mesh_z: 0.0
+# 车辆 Marker 持续发布频率；设为 0 可恢复为仅启动时发布一次。
+ego_vehicle_publish_hz: 10.0
+# 原始 Audi DAE 没有贴图且绝大多数内置材质为灰色；关闭后使用下面的 Marker 颜色。
+ego_vehicle_use_embedded_materials: true
+# ego_vehicle_color_r: 0.0
+# ego_vehicle_color_g: 0.47843
+# ego_vehicle_color_b: 0.87059
+# ego_vehicle_color_a: 1.0
+
+ego_vehicle_color_r: 0.50
+ego_vehicle_color_g: 0.07
+ego_vehicle_color_b: 0.08
+ego_vehicle_color_a: 1.00
+
+
+# 交通标志牌图案相对底板正面的距离，防止文字或图案被底板遮挡。
+traffic_sign_symbol_gap: 0.24

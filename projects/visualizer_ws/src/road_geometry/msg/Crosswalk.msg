@@ -1,0 +1,9 @@
+uint64 id
+uint64[] laneId
+Vectorf[] confidence
+Polygon2D[] imagePoints
+Polygon2D[] worldPoints
+uint16 width
+uint16 height
+bool[] bitMap
+HistInfo[] histInfoVector
