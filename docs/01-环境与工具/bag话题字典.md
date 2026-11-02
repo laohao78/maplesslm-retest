@@ -286,6 +286,6 @@ rsclbag info --detail <bag> 2>/dev/null | grep -v '/tmp/logs' | awk '
 | 文档 | 内容 |
 |---|---|
 | [上手命令.md](上手命令.md) | 本机已验证可执行的命令 |
-| [README.md](../README.md) | 工作区总入口 |
+| [README.md](../../README.md) | 工作区总入口 |
 | [A02-006与传感器方案说明.md](A02-006与传感器方案说明.md) | 车辆号、三个 config、方案归属 |
 | [scene_navi_map几何对比_2026-10-29.md](对比-scene_navi_map-2026-10-29.md) | 地图几何的定量对比 |

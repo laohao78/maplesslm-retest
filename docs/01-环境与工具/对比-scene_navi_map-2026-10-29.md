@@ -54,7 +54,7 @@ v 取自该帧最近的 odom linearVelocity.x
 
 对每一帧，计算一个点云中每个点到另一个点云的**最近邻距离**（网格加速，截断 5 m），统计逐帧中位数和全体点的分布。
 
-脚本：[compare_maps.py](../scripts/compare_maps.py)
+脚本：[compare_maps.py](../../scripts/compare_maps.py)
 
 ---
 
