@@ -1,12 +1,16 @@
 #include <road_geometry/RoadGeometryFrame.h>
 #include <ros/ros.h>
 #include <scene_navimap/SceneNaviMap.h>
+#include <sensor_msgs/PointCloud2.h>
 #include <std_msgs/String.h>
 #include <visualization_msgs/MarkerArray.h>
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
+#include <fstream>
 #include <iomanip>
+#include <map>
 #include <set>
 #include <sstream>
 #include <string>
@@ -229,6 +233,119 @@ std::string lastFiveDigits(uint64_t id) {
   return out.str();
 }
 
+// ---- 自车车道上下文用的枚举解码 ----
+// 以下名字表与 mapless_lm/data_type/enum_type.hpp 一一对应，
+// 变了枚举必须先改这里，否则 UI 会显示成 LaneType_数字。
+std::string laneTypeName(uint8_t t) {
+  static const char* names[] = {"Unknown",  "Normal",   "Express",  "Slow",
+                                "Emergency", "EmgParking", "Climbing", "Escape",
+                                "Entry",    "Exit",     "Accelerate", "Decelerate",
+                                "Ramp"};
+  return t < 13 ? names[t] : "LaneType_" + std::to_string(t);
+}
+
+std::string turnTypeName(uint32_t t) {
+  // turnType 是位掩码：一个车道可以同时是"直行+左转"，不能当枚举查表。
+  struct Entry {
+    uint32_t bit;
+    const char* name;
+  };
+  static const Entry kEntries[] = {
+      {0x0001, "Left"},        {0x0002, "Right"},      {0x0004, "LeftU"},
+      {0x0008, "RightU"},      {0x0010, "Straight"},   {0x0020, "LeftWait"},
+      {0x0040, "NoLeft"},      {0x0080, "NoRight"},    {0x0100, "NoLeftU"},
+      {0x0200, "NoRightU"},    {0x0400, "LeftMerge"},  {0x0800, "RightMerge"},
+      {0x2000, "StraightWait"}};
+  if (t == 0) return "Unknown";
+  std::string out;
+  for (const auto& e : kEntries) {
+    if ((t & e.bit) == 0) continue;
+    if (!out.empty()) out += "+";
+    out += e.name;
+  }
+  return out.empty() ? "TurnType_" + std::to_string(t) : out;
+}
+
+std::string sectionTypeName(uint8_t t) {
+  static const char* names[] = {"Unknown", "Main",   "Auxiliary", "EntryRamp",
+                                "ExitRamp", "Ramp",  "JCT",       "Service",
+                                "Intersection", "Roundabout", "Pedestrian", "Parallel",
+                                "TollBooth", "Tunnel", "Bridge", "Viaduct",
+                                "TollGate", "TollEntry", "TollExit", "Breakup"};
+  return t < 20 ? names[t] : "SectionType_" + std::to_string(t);
+}
+
+// SDMap 节点号：tileID:nodeID。两者都为 0 表示这条要素没绑到导航图节点。
+std::string nodeIdText(const scene_navimap::NodeIDType& n) {
+  if (n.tileID == 0 && n.nodeID == 0) return "-";
+  return std::to_string(n.tileID) + ":" + std::to_string(n.nodeID);
+}
+
+// ---- 中文名字：给"一句话结论"用 ----
+// RViz 的 OGRE 字体（Liberation Sans）没有中文字形，中文只会画成方块；
+// 所以中文句子只发给 Qt 状态条，RViz 面板里用下面 ASCII 版的那一行。
+std::string turnTypeCn(uint32_t t) {
+  // turnType 是位掩码，和 turnTypeName 用同一套位定义。
+  struct Entry {
+    uint32_t bit;
+    const char* name;
+  };
+  static const Entry kEntries[] = {
+      {0x0001, "左转"},      {0x0002, "右转"},      {0x0004, "掉头"},
+      {0x0008, "右掉头"},    {0x0010, "直行"},      {0x0020, "左转等待"},
+      {0x0040, "禁左"},      {0x0080, "禁右"},      {0x0100, "禁掉头"},
+      {0x0200, "禁右掉头"},  {0x0400, "左并线"},    {0x0800, "右并线"},
+      {0x2000, "直行等待"}};
+  std::string out;
+  for (const auto& e : kEntries) {
+    if ((t & e.bit) == 0) continue;
+    if (!out.empty()) out += "+";
+    out += e.name;
+  }
+  return out;
+}
+
+// 灯色：文字用中文，颜色用 R/G/Y/W 一个字母表示（W = 无法判色）。
+std::string statusCn(uint8_t s) {
+  static const char* names[] = {"未知",     "无效",     "熄灭",   "绿灯", "黄灯",
+                                "红灯",     "绿闪",     "黄闪",   "红闪", "全黑"};
+  return s < 10 ? names[s] : "未知";
+}
+
+// 灯色对应的颜色字母，RViz/Qt 两边都按这个上色。
+char statusColorCode(uint8_t s) {
+  switch (s) {
+    case 3:  // GREEN
+    case 6:  // GREEN_FLASH
+      return 'G';
+    case 4:  // YELLOW
+    case 7:  // YELLOW_FLASH
+      return 'Y';
+    case 5:  // RED
+    case 8:  // RED_FLASH
+      return 'R';
+    default:
+      return 'W';
+  }
+}
+
+// 自车坐标系下的最近点距离；空点集返回 -1，表示无法计算。
+double nearestDistance(const std::vector<geometry_msgs::Point>& pts) {
+  double best = -1.0;
+  for (const auto& p : pts) {
+    const double d = std::sqrt(p.x * p.x + p.y * p.y);
+    if (best < 0.0 || d < best) best = d;
+  }
+  return best;
+}
+
+std::string distanceText(double d) {
+  if (d < 0) return "-";
+  std::ostringstream out;
+  out << std::fixed << std::setprecision(1) << d << "m";
+  return out.str();
+}
+
 int speedLimitValue(uint32_t type) {
   // Values follow ad_planning/planning.capnp::TrafficSignType.
   // 这里把协议枚举转换为标志牌上需要绘制的实际限速数字。
@@ -366,6 +483,12 @@ class TrafficLightVisualizer {
     pnh_.param("input_topic", input_topic_, std::string("/maplesslm/scene_navi_map"));
     pnh_.param("perception_topic", perception_topic_,
                std::string("/perception/nv_cameras/road_geometry"));
+    // 轻图（LDMap）中心线。roadstruct/RoadStruct 的消息包不在本工作区里，
+    // 直接订阅设备侧已经拆好的中心线点云，字段与其它两路中心线一致。
+    pnh_.param("ldmap_centerline_topic", ldmap_centerline_topic_,
+               std::string("/ehr/ldmap/centerline"));
+    // 中心线点云是打散的点，相邻点距离超过这个阈值就认为换了一条线，断开另起一段。
+    pnh_.param("centerline_jump_threshold", centerline_jump_, 3.0);
     pnh_.param("flash_hz", flash_hz_, 2.0);
     pnh_.param("front_gap", front_gap_, 0.10);  // metres outside the housing face
     pnh_.param("face_offset_sign", face_sign_, 1.0);
@@ -390,16 +513,40 @@ class TrafficLightVisualizer {
     pnh_.param("lane_dash_gap", lane_dash_gap_, 1.2);
     pnh_.param("centerline_dash_length", centerline_dash_length_, 2.0);
     pnh_.param("centerline_dash_gap", centerline_dash_gap_, 3.0);
+    // 自车车道上下文 CSV。留空则不落盘；设了就每帧追加一行，供回归脚本读。
+    pnh_.param("lane_context_csv", lane_context_csv_, std::string(""));
+    if (!lane_context_csv_.empty()) {
+      lane_csv_.open(lane_context_csv_, std::ios::out | std::ios::trunc);
+      if (!lane_csv_) {
+        ROS_WARN("Cannot open lane_context_csv: %s", lane_context_csv_.c_str());
+      } else {
+        lane_csv_ << "t_ns,rx,ry,cur_lane_id,section_id,section_type,section_class,seq,"
+                     "lane_type,turn_type,length,max_speed,min_speed,left_line,right_line,"
+                     "n_lights,light_ids,light_statuses,n_stoplines,stopline_ids,"
+                     "nearest_light_id,nearest_light_dist,nearest_light_node,"
+                     "nearest_stopline_id,nearest_stopline_dist,nearest_stopline_node\n";
+      }
+    }
     pub_ = pnh_.advertise<visualization_msgs::MarkerArray>("markers", 2);
     perception_pub_ = pnh_.advertise<visualization_msgs::MarkerArray>("perception_lane_markers", 2);
     // 大型 DAE 使用独立锁存话题，与地图 DELETEALL 和刷新逻辑隔离。
     ego_vehicle_pub_ =
         pnh_.advertise<visualization_msgs::MarkerArray>("ego_vehicle_marker", 1, true);
     info_pub_ = pnh_.advertise<std_msgs::String>("traffic_light_info", 2);
+    binding_pub_ = pnh_.advertise<std_msgs::String>("binding_status", 2);
     sign_info_pub_ = pnh_.advertise<std_msgs::String>("traffic_sign_info", 2);
+    // 三路中心线各发一个话题，RViz 里按来源分组，可以单独开关、单独比色。
+    centerline_mapless_pub_ =
+        pnh_.advertise<visualization_msgs::MarkerArray>("centerline_mapless_markers", 2);
+    centerline_perception_pub_ =
+        pnh_.advertise<visualization_msgs::MarkerArray>("centerline_perception_markers", 2);
+    centerline_ldmap_pub_ =
+        pnh_.advertise<visualization_msgs::MarkerArray>("centerline_ldmap_markers", 2);
     sub_ = nh_.subscribe(input_topic_, 1, &TrafficLightVisualizer::callback, this);
     perception_sub_ =
         nh_.subscribe(perception_topic_, 1, &TrafficLightVisualizer::perceptionCallback, this);
+    ldmap_centerline_sub_ = nh_.subscribe(ldmap_centerline_topic_, 1,
+                                          &TrafficLightVisualizer::ldmapCenterlineCallback, this);
     publishEgoVehicle();
     if (show_ego_vehicle_ && ego_vehicle_publish_hz_ > 0.0) {
       ego_vehicle_timer_ = nh_.createTimer(ros::Duration(1.0 / ego_vehicle_publish_hz_),
@@ -434,7 +581,10 @@ class TrafficLightVisualizer {
     car.pose.position = point(0.0, 0.0, ego_vehicle_mesh_z_);
     car.type = visualization_msgs::Marker::MESH_RESOURCE;
     car.action = visualization_msgs::Marker::ADD;
-    // 原始 Audi_R8.dae 使用 Z_UP，车头朝模型 -Y；绕 Z 轴 +90 度后对齐 base_link +X。
+    // 这个旋转配的是配置里实际用的 car1.dae（Y_UP）：绕 (0,1,1)/√2 转 180° 后，
+    // 模型 +Y（车顶）→ base_link +Z，模型 -X（车头）→ +X。
+    // 注意：如果换成 fallback 的 Audi_R8.dae（Z_UP、车头朝 -Y，而且带整套工作室布景），
+    // 这个四元数就不对了，要改成绕 Z +90°：(0, 0, √.5, √.5)，否则车会横躺、车头朝下。
     car.pose.orientation.x = 0.0;
     car.pose.orientation.y = std::sqrt(0.5);
     car.pose.orientation.z = std::sqrt(0.5);
@@ -466,6 +616,11 @@ class TrafficLightVisualizer {
     auto clear = marker("", 0, 0, now);
     clear.action = visualization_msgs::Marker::DELETEALL;
     out.markers.push_back(clear);
+    // 中心线单独一个话题，和其余地图元素分开，便于三路对比。
+    visualization_msgs::MarkerArray centerlines;
+    auto clear_center = marker("", 0, 0, now);
+    clear_center.action = visualization_msgs::Marker::DELETEALL;
+    centerlines.markers.push_back(clear_center);
     // 1. 车辆参考系：绘制 base_link 三轴和简化本体车。
     // ROS 车辆坐标约定：X 向前、Y 向左、Z 向上。
     if (show_axes_) {
@@ -516,7 +671,7 @@ class TrafficLightVisualizer {
       centerline.color.g = 1.;
       centerline.color.b = .12;
       centerline.color.a = .95;
-      out.markers.push_back(centerline);
+      centerlines.markers.push_back(centerline);
       auto lane_text =
           marker("lane_id", lane_index, visualization_msgs::Marker::TEXT_VIEW_FACING, now);
       lane_text.pose.position = points[points.size() / 2];
@@ -577,6 +732,325 @@ class TrafficLightVisualizer {
     std::set<uint64_t> seen;
     int index = 0;
     std::string info;
+
+    // ---- 自车车道上下文：curLaneId → lane → section / 绑定的灯与停止线 ----
+    // Lane 自己带 trafficLightIds / stopLineIds，所以不需要按距离去猜绑定；
+    // 实测约一半的灯没有绑车道，这类灯只能靠下面的距离兜底，不是查错。
+    const auto& rs = msg->roadStructure;
+    std::map<uint64_t, const scene_navimap::TrafficLight*> light_by_id;
+    for (const auto& light : rs.trafficLights) light_by_id[light.id] = &light;
+
+    const uint64_t cur_lane_id = msg->vehicleState.curLaneId;
+    const scene_navimap::Lane* ego_lane = nullptr;
+    for (const auto& lane : rs.lanes) {
+      if (lane.id == cur_lane_id) {
+        ego_lane = &lane;
+        break;
+      }
+    }
+
+    // ---- 绑定结论：车道、灯、停止线三者互相绑定，且灯和停止线落在同一个 SDMap 节点 ----
+    // "互相绑定"是双向的，两个方向都要成立：
+    //   lane.trafficLightIds 含灯  AND  灯侧 laneId / laneIdVector 回指本车道
+    //   lane.stopLineIds 含停止线  AND  停止线侧 laneIds 回指本车道
+    // 只查一个方向会把"单向挂靠"也算成成功：00220 包 35.0 s 就是灯和停止线同为
+    // node 4:9、灯也挂在自车车道上，但停止线只绑了 15713/15714/15715，自车车道
+    // 201703427 不在里面 —— 单向判定会误报成功。
+    std::string binding_code, binding_line1, binding_line2, binding_ascii;
+    if (ego_lane != nullptr) {
+      std::set<uint64_t> light_ids, stop_ids;
+      for (const uint64_t id : ego_lane->trafficLightIds) {
+        const auto it = light_by_id.find(id);
+        if (it == light_by_id.end()) continue;
+        const auto& light = *it->second;
+        if (light.laneId == ego_lane->id ||
+            std::find(light.laneIdVector.begin(), light.laneIdVector.end(), ego_lane->id) !=
+                light.laneIdVector.end())
+          light_ids.insert(id);
+      }
+      for (const uint64_t id : ego_lane->stopLineIds) {
+        for (const auto& sl : rs.stopLines) {
+          if (sl.id != id) continue;
+          if (std::find(sl.laneIds.begin(), sl.laneIds.end(), ego_lane->id) != sl.laneIds.end())
+            stop_ids.insert(id);
+          break;
+        }
+      }
+
+      // 只挑最近的灯；停止线分两种：任意已绑定的最近一条，以及"与灯同节点"的最近一条。
+      const scene_navimap::TrafficLight* best_light = nullptr;
+      double best_light_dist = 1e18;
+      for (const uint64_t id : light_ids) {
+        const auto it = light_by_id.find(id);
+        if (it == light_by_id.end()) continue;
+        const double d = std::hypot(it->second->centroid.x, it->second->centroid.y);
+        if (d < best_light_dist) {
+          best_light_dist = d;
+          best_light = it->second;
+        }
+      }
+      const scene_navimap::StopLine* any_stop = nullptr;   // 已绑定停止线里最近的
+      double any_stop_dist = 1e18;
+      for (const auto& sl : rs.stopLines) {
+        if (stop_ids.count(sl.id) == 0) continue;
+        const double d = nearestDistance(sl.points);
+        if (d < 0) continue;
+        if (d < any_stop_dist) {
+          any_stop_dist = d;
+          any_stop = &sl;
+        }
+      }
+      const bool light_node_valid =
+          best_light != nullptr &&
+          !(best_light->nodeID.tileID == 0 && best_light->nodeID.nodeID == 0);
+      const scene_navimap::StopLine* same_node_stop = nullptr;
+      if (light_node_valid) {
+        double best_stop_dist = 1e18;
+        for (const auto& sl : rs.stopLines) {
+          if (stop_ids.count(sl.id) == 0) continue;
+          if (sl.nodeID.tileID != best_light->nodeID.tileID ||
+              sl.nodeID.nodeID != best_light->nodeID.nodeID)
+            continue;
+          const double d = nearestDistance(sl.points);
+          if (d < 0) continue;
+          if (d < best_stop_dist) {
+            best_stop_dist = d;
+            same_node_stop = &sl;
+          }
+        }
+      }
+
+      // ---- 明细行要列出"车道 / 灯 / 停止线"三个 id 和 nodeID ----
+      // 没绑只有两种：单向（谁未绑定谁）和互不绑定。要写清是哪种，就得把
+      // "车道侧列了它"和"它指了这条车道"这两件事分开记。
+      const scene_navimap::TrafficLight* cand_light = nullptr;
+      bool cand_light_lane_lists = false, cand_light_back_refs = false;
+      double cand_light_dist = 1e18;
+      for (const auto& kv : light_by_id) {
+        const auto& light = *kv.second;
+        const bool lane_lists =
+            std::find(ego_lane->trafficLightIds.begin(), ego_lane->trafficLightIds.end(),
+                      light.id) != ego_lane->trafficLightIds.end();
+        const bool back_refs =
+            light.laneId == ego_lane->id ||
+            std::find(light.laneIdVector.begin(), light.laneIdVector.end(), ego_lane->id) !=
+                light.laneIdVector.end();
+        if (!lane_lists && !back_refs) continue;   // 互不绑定，留到最后兜底
+        const double d = std::hypot(light.centroid.x, light.centroid.y);
+        if (d < cand_light_dist) {
+          cand_light_dist = d;
+          cand_light = &light;
+          cand_light_lane_lists = lane_lists;
+          cand_light_back_refs = back_refs;
+        }
+      }
+      const scene_navimap::TrafficLight* loose_light = nullptr;
+      if (cand_light == nullptr) {
+        double d_best = 1e18;
+        for (const auto& kv : light_by_id) {
+          const double d = std::hypot(kv.second->centroid.x, kv.second->centroid.y);
+          if (d < d_best) {
+            d_best = d;
+            loose_light = kv.second;
+          }
+        }
+      }
+
+      const scene_navimap::StopLine* cand_stop = nullptr;
+      bool cand_stop_lane_lists = false, cand_stop_back_refs = false;
+      double cand_stop_dist = 1e18;
+      const scene_navimap::StopLine* loose_stop = nullptr;
+      double loose_stop_dist = 1e18;
+      for (const auto& sl : rs.stopLines) {
+        const double d = nearestDistance(sl.points);
+        if (d < 0) continue;
+        if (d < loose_stop_dist) {
+          loose_stop_dist = d;
+          loose_stop = &sl;
+        }
+        const bool lane_lists =
+            std::find(ego_lane->stopLineIds.begin(), ego_lane->stopLineIds.end(), sl.id) !=
+            ego_lane->stopLineIds.end();
+        const bool back_refs =
+            std::find(sl.laneIds.begin(), sl.laneIds.end(), ego_lane->id) != sl.laneIds.end();
+        if (!lane_lists && !back_refs) continue;
+        if (d < cand_stop_dist) {
+          cand_stop_dist = d;
+          cand_stop = &sl;
+          cand_stop_lane_lists = lane_lists;
+          cand_stop_back_refs = back_refs;
+        }
+      }
+
+      // 灯色跟着绑定成功的那盏灯走；灯没绑上就不报灯色（见下）。
+      const scene_navimap::TrafficLight* shown_light = best_light;
+      if (shown_light == nullptr) shown_light = cand_light ? cand_light : loose_light;
+      const uint8_t light_status =
+          (shown_light != nullptr && !shown_light->signals.empty())
+              ? shown_light->signals.front().status
+              : 0;
+      const char light_color = statusColorCode(light_status);
+
+      const bool light_ok = (best_light != nullptr);
+      const bool stop_ok = (any_stop != nullptr);
+      const bool node_ok = light_ok && stop_ok && (same_node_stop != nullptr);
+
+      // 灯和停止线一个都没绑上就什么都不发：这种帧占 85%，输出只会变成噪声。
+      if (light_ok || stop_ok) {
+        const std::string turn_cn = turnTypeCn(ego_lane->turnType);
+        // 第一行：中文写死"完整绑定/部分绑定"，再摆勾叉。
+        // nodeID 这一项只在灯和停止线都绑上时才有意义，没绑齐就不列。
+        binding_line1 = (node_ok ? std::string("完整绑定  ") : std::string("部分绑定  ")) +
+                        "车道\xE2\x9C\x93  灯" + (light_ok ? "\xE2\x9C\x93" : "\xE2\x9C\x97") +
+                        "  停止线" + (stop_ok ? "\xE2\x9C\x93" : "\xE2\x9C\x97");
+        if (light_ok && stop_ok)
+          binding_line1 +=
+              std::string("  nodeID") + (node_ok ? "\xE2\x9C\x93" : "\xE2\x9C\x97");
+        binding_line1 += " （" + (turn_cn.empty() ? std::string("转向未知") : turn_cn);
+        // 没建立绑定关系就不替它报灯色。
+        if (light_ok) binding_line1 += " · " + statusCn(light_status);
+        binding_line1 += "）";
+
+        // 第二行：三个 id + nodeID。没绑的一侧写清是单向还是互不绑定。
+        std::string light_txt, stop_txt, node_txt;
+        if (best_light != nullptr) {
+          light_txt = "灯 #" + std::to_string(best_light->id);
+        } else if (cand_light != nullptr) {
+          const char* why = cand_light_lane_lists ? "灯未绑定车道" : "车道未绑定灯";
+          light_txt = "灯 #" + std::to_string(cand_light->id) + "（" + why + "）";
+        } else if (loose_light != nullptr) {
+          light_txt = "灯 #" + std::to_string(loose_light->id) + "（互不绑定）";
+        } else {
+          light_txt = "灯 —";
+        }
+
+        if (any_stop != nullptr) {
+          stop_txt = "停止线 #" + std::to_string(any_stop->id);
+        } else if (cand_stop != nullptr) {
+          const char* why = cand_stop_lane_lists ? "停止线未绑定车道" : "车道未绑定停止线";
+          stop_txt = "停止线 #" + std::to_string(cand_stop->id) + "（" + why + "）";
+        } else if (loose_stop != nullptr) {
+          stop_txt = "停止线 #" + std::to_string(loose_stop->id) + "（互不绑定）";
+        } else {
+          stop_txt = "停止线 —";
+        }
+
+        if (node_ok) {
+          node_txt = "nodeID " + nodeIdText(best_light->nodeID);
+        } else if (light_ok && stop_ok) {
+          node_txt = light_node_valid
+                         ? "nodeID 灯 " + nodeIdText(best_light->nodeID) + " / 停止线 " +
+                               nodeIdText(any_stop->nodeID)
+                         : std::string("nodeID 0:0（灯未绑导航节点）");
+        } else if (light_ok) {
+          node_txt = light_node_valid
+                         ? "nodeID " + nodeIdText(best_light->nodeID)
+                         : std::string("nodeID 0:0（灯未绑导航节点）");
+        } else if (stop_ok) {
+          node_txt = (any_stop->nodeID.tileID == 0 && any_stop->nodeID.nodeID == 0)
+                         ? std::string("nodeID 0:0（停止线未绑导航节点）")
+                         : "nodeID " + nodeIdText(any_stop->nodeID);
+        } else {
+          node_txt = "nodeID —";
+        }
+
+        binding_line2 = "lane " + std::to_string(ego_lane->id) + " · " + light_txt + " · " +
+                        stop_txt + " · " + node_txt;
+
+        // RViz 只认得 ASCII（OGRE 字体没有中文字形），同一份信息压成一行。
+        // 不加 [OK]/[PART] 前缀：完整还是部分，靠颜色区分。
+        const scene_navimap::TrafficLight* ascii_light =
+            best_light ? best_light : (cand_light ? cand_light : loose_light);
+        const scene_navimap::StopLine* ascii_stop =
+            any_stop ? any_stop : (cand_stop ? cand_stop : loose_stop);
+        std::string node_ascii;
+        if (node_ok)
+          node_ascii = nodeIdText(best_light->nodeID);
+        else if (light_ok && stop_ok && light_node_valid)
+          node_ascii = nodeIdText(best_light->nodeID) + "/" + nodeIdText(any_stop->nodeID);
+        else if (light_ok && light_node_valid)
+          node_ascii = nodeIdText(best_light->nodeID);
+        else if (stop_ok)
+          node_ascii = nodeIdText(any_stop->nodeID);
+        else
+          node_ascii = "-";
+        binding_ascii =
+            "lane " + std::to_string(ego_lane->id) + "  light " +
+            (ascii_light ? std::to_string(ascii_light->id) : std::string("-")) + "  stop " +
+            (ascii_stop ? std::to_string(ascii_stop->id) : std::string("-")) + "  nodeID " +
+            node_ascii + "  (" + turnTypeName(ego_lane->turnType);
+        if (light_ok) binding_ascii += std::string(" ") + statusName(light_status);
+        binding_ascii += ")";
+
+        // 完整绑定按灯色，部分绑定统一黄色（哪一项断了看勾叉）。
+        binding_code = node_ok ? std::string(1, light_color) : std::string("P") + light_color;
+      }
+    }
+
+    // 明确数据归属：面板里每一行都出自 maplessLM 的 SceneNaviMap。
+    // 用 ASCII 前缀是因为 OGRE 默认字体没有中文字形，中文会显示成方块。
+    info += "[src] maplessLM: /maplesslm/scene_navi_map\n";
+    info += "=== Ego ===\n";
+    info += "curLaneId " + std::to_string(cur_lane_id);
+    if (ego_lane == nullptr) {
+      // 回放时定位未匹配到 LD 图就会出现这种情况，此时后面的"绑定"全是空。
+      info += "  (not in lanes)\n";
+    } else {
+      const scene_navimap::Section* ego_section = nullptr;
+      for (const auto& section : rs.sections) {
+        if (section.id == ego_lane->sectionId) {
+          ego_section = &section;
+          break;
+        }
+      }
+      info += "  section " + std::to_string(ego_lane->sectionId);
+      if (ego_section != nullptr) info += " (" + sectionTypeName(ego_section->sectionType) + ")";
+      info += "  seq " + std::to_string(ego_lane->sequenceId) + "\n";
+      info += "laneType " + laneTypeName(ego_lane->laneType) + "  turn " +
+              turnTypeName(ego_lane->turnType) + "  len " + distanceText(ego_lane->length) + "\n";
+      info += "leftLine " + lastFiveDigits(ego_lane->leftLineId) + "  rightLine " +
+              lastFiveDigits(ego_lane->rightLineId) + "\n";
+      info += "bound lights:";
+      if (ego_lane->trafficLightIds.empty()) info += " -";
+      for (const uint64_t id : ego_lane->trafficLightIds) {
+        info += " " + lastFiveDigits(id);
+        const auto it = light_by_id.find(id);
+        if (it != light_by_id.end() && !it->second->signals.empty())
+          info += "(" + statusName(it->second->signals.front().status) + ")";
+      }
+      info += "\nbound stops:";
+      if (ego_lane->stopLineIds.empty()) info += " -";
+      for (const uint64_t id : ego_lane->stopLineIds) info += " " + lastFiveDigits(id);
+      info += "\n";
+    }
+
+    // ---- 停止线：按到自车的距离排序，屏幕只显示最近 5 条 ----
+    struct StopEntry {
+      double dist;
+      const scene_navimap::StopLine* sl;
+    };
+    std::vector<StopEntry> stop_entries;
+    for (const auto& sl : rs.stopLines) stop_entries.push_back({nearestDistance(sl.points), &sl});
+    std::sort(stop_entries.begin(), stop_entries.end(),
+              [](const StopEntry& a, const StopEntry& b) {
+                return (a.dist < 0 ? 1e9 : a.dist) < (b.dist < 0 ? 1e9 : b.dist);
+              });
+    info += "=== StopLines (" + std::to_string(stop_entries.size()) + ") ===\n";
+    for (size_t i = 0; i < stop_entries.size() && i < 5; ++i) {
+      info += "id " + lastFiveDigits(stop_entries[i].sl->id) + "  d " +
+              distanceText(stop_entries[i].dist) + "  nodeID " +
+              nodeIdText(stop_entries[i].sl->nodeID);
+      if (!stop_entries[i].sl->laneIds.empty()) info += "  lanes";
+      for (const uint64_t lane_id : stop_entries[i].sl->laneIds)
+        info += " " + lastFiveDigits(lane_id);
+      info += "\n";
+    }
+    info += "=== Lights ===\n";
+
+    struct NearestLight {
+      double dist = 1e9;
+      const scene_navimap::TrafficLight* light = nullptr;
+    } nearest_light;
     for (const auto& light : msg->roadStructure.trafficLights) {
       if (!seen.insert(light.id).second) continue;
       const int base = index++ * 100;
@@ -631,7 +1105,17 @@ class TrafficLightVisualizer {
       std::vector<uint64_t> lane_ids = light.laneIdVector;
 
       if (lane_ids.empty() && light.laneId != 0) lane_ids.push_back(light.laneId);
-      info += "Traffic Light ID: " + std::to_string(light.id) + "    Lane ID: ";
+      const double light_dist =
+          std::sqrt(light.centroid.x * light.centroid.x + light.centroid.y * light.centroid.y);
+      if (light_dist < nearest_light.dist) {
+        nearest_light.dist = light_dist;
+        nearest_light.light = &light;
+      }
+      info += "id " + lastFiveDigits(light.id) + "  d " + distanceText(light_dist) + "  ";
+      for (const auto& signal : light.signals)
+        info += std::string(statusName(signal.status)) + "/" + shapeName(signal.shape) + " ";
+      info += " cd " + std::to_string(light.countdown) + "  nodeID " + nodeIdText(light.nodeID) +
+              "  lanes ";
       if (lane_ids.empty())
         info += "-";
       else
@@ -647,6 +1131,7 @@ class TrafficLightVisualizer {
     std::set<uint64_t> seen_signs;
     int sign_index = 0;
     std::string sign_info;
+    sign_info += "[src] maplessLM: /maplesslm/scene_navi_map (trafficSigns)\n";
     for (const auto& sign : msg->roadStructure.trafficSigns) {
       if (!seen_signs.insert(sign.id).second) continue;
       const int base = sign_index++ * 100;
@@ -783,12 +1268,91 @@ class TrafficLightVisualizer {
       sign_info += "\n";
     }
     pub_.publish(out);
+    centerline_mapless_pub_.publish(centerlines);
+
+    // 绑定结论：勾叉句 + 明细 + 颜色。格式 "code|勾叉句|明细|ASCII 行"，
+    // code 是灯色 R/G/Y/W，部分绑定时前缀 P（如 "PR"）。一个都没绑上发空串。
+    // 中文给 Qt 状态条（回放器窗口），ASCII 给 RViz 的 OGRE 文字。
+    {
+      std_msgs::String binding_msg;
+      if (!binding_line1.empty())
+        binding_msg.data =
+            binding_code + "|" + binding_line1 + "|" + binding_line2 + "|" + binding_ascii;
+      binding_pub_.publish(binding_msg);
+    }
+
+    // ---- 逐帧写 CSV：与屏幕显示同一份数据，供回归脚本统计 ----
+    if (lane_csv_.is_open()) {
+      std::ostringstream row;
+      row << msg->vehicleState.timestampNs << ','
+          << msg->vehicleState.lla.x << ',' << msg->vehicleState.lla.y << ','
+          << cur_lane_id << ',';
+      if (ego_lane != nullptr) {
+        const scene_navimap::Section* sec = nullptr;
+        for (const auto& section : rs.sections)
+          if (section.id == ego_lane->sectionId) { sec = &section; break; }
+        row << ego_lane->sectionId << ','
+            << (sec ? static_cast<int>(sec->sectionType) : -1) << ','
+            << (sec ? static_cast<int>(sec->sectionClass) : -1) << ','
+            << static_cast<int>(ego_lane->sequenceId) << ','
+            << static_cast<int>(ego_lane->laneType) << ',' << ego_lane->turnType << ','
+            << ego_lane->length << ',' << ego_lane->maxSpeed << ',' << ego_lane->minSpeed << ','
+            << ego_lane->leftLineId << ',' << ego_lane->rightLineId << ',';
+
+        // 绑定的灯：id 与颜色分开两列，便于统计"同色灯数"
+        row << ego_lane->trafficLightIds.size() << ',';
+        for (size_t i = 0; i < ego_lane->trafficLightIds.size(); ++i) {
+          if (i) row << '|';
+          row << ego_lane->trafficLightIds[i];
+        }
+        row << ',';
+        for (size_t i = 0; i < ego_lane->trafficLightIds.size(); ++i) {
+          if (i) row << '|';
+          const auto it = light_by_id.find(ego_lane->trafficLightIds[i]);
+          row << (it != light_by_id.end() && !it->second->signals.empty()
+                      ? static_cast<int>(it->second->signals.front().status)
+                      : -1);
+        }
+        row << ',';
+        row << ego_lane->stopLineIds.size() << ',';
+        for (size_t i = 0; i < ego_lane->stopLineIds.size(); ++i) {
+          if (i) row << '|';
+          row << ego_lane->stopLineIds[i];
+        }
+      } else {
+        // 没有自车道时整段留空，连计数也不写 0 —— 0 会被下游当成真实值。
+        // 每个逗号结束一个字段：11 个 → 列 5..15（车道信息），4 个 → 列 16..19，
+        // 列 20 由下面的公共逗号收尾。
+        row << ",,,,,,,,,,,";
+        row << ",,,,";
+      }
+      row << ',';
+      if (nearest_light.light != nullptr) {
+        row << nearest_light.light->id << ',' << nearest_light.dist << ','
+            << nodeIdText(nearest_light.light->nodeID);
+      } else {
+        row << ",,";
+      }
+      row << ',';
+      if (!stop_entries.empty()) {
+        row << stop_entries[0].sl->id << ',' << stop_entries[0].dist << ','
+            << nodeIdText(stop_entries[0].sl->nodeID);
+      } else {
+        row << ",,";
+      }
+      row << '\n';
+      lane_csv_ << row.str();
+      lane_csv_.flush();
+    }
+
     // 关联文字单独发布为 std_msgs/String，由 RViz Overlay 插件固定在左上角。
     std_msgs::String info_msg;
     info_msg.data = info.empty() ? "No traffic lights" : info;
     info_pub_.publish(info_msg);
+    // 没有标志牌时也要保留第一行的来源，方便从面板直接看出数据归属。
+    if (sign_index == 0) sign_info += "No traffic signs";
     std_msgs::String sign_info_msg;
-    sign_info_msg.data = sign_info.empty() ? "No traffic signs" : sign_info;
+    sign_info_msg.data = sign_info;
     sign_info_pub_.publish(sign_info_msg);
     ROS_INFO_THROTTLE(5, "Published %d lights, %d signs and %d lane centerlines (C++)", index,
                       sign_index, lane_index);
@@ -819,32 +1383,102 @@ class TrafficLightVisualizer {
       output.markers.push_back(lane_marker);
     }
 
-    // 感知中心线与地图中心线统一用绿色，但略抬高，避免完全重合时闪烁。
+    // 感知中心线单独发一个话题，颜色用橙色，和 mapless（绿）、LDMap（青）区分开。
+    // 略微抬高，避免三条线完全重合时互相闪烁。
+    visualization_msgs::MarkerArray centerlines;
+    auto clear_center = marker("", 0, visualization_msgs::Marker::DELETEALL, now);
+    clear_center.action = visualization_msgs::Marker::DELETEALL;
+    centerlines.markers.push_back(clear_center);
+    int center_id = 0;
     for (const auto& center : msg->roadGeometry.centerlineResults) {
       std::vector<geometry_msgs::Point> points;
       points.reserve(center.pointsBv.size());
       for (const auto& p : center.pointsBv) points.push_back(point(p.x, p.y, 0.10));
       if (points.size() < 2) continue;
       auto center_marker =
-          marker("perception_centerline", marker_id++, visualization_msgs::Marker::LINE_LIST, now);
-      // 感知中心线与地图中心线使用相同的绿色虚线样式。
+          marker("perception_centerline", center_id++, visualization_msgs::Marker::LINE_LIST, now);
       center_marker.points = lineListPoints(points, true, centerline_dash_length_,
                                             centerline_dash_gap_);
       center_marker.scale.x = .14;
-      center_marker.color.r = .05;
-      center_marker.color.g = 1.;
-      center_marker.color.b = .12;
+      center_marker.color.r = 1.;
+      center_marker.color.g = .55;
+      center_marker.color.b = .05;
       center_marker.color.a = 1.;
-      output.markers.push_back(center_marker);
+      centerlines.markers.push_back(center_marker);
     }
     perception_pub_.publish(output);
+    centerline_perception_pub_.publish(centerlines);
+  }
+
+  // 轻图中心线点云 -> Marker。点云把各条中心线打散成一个点序列，
+  // 相邻两点跳变超过阈值就断开，避免把两条不相干的车道连成一条线。
+  void ldmapCenterlineCallback(const sensor_msgs::PointCloud2::ConstPtr& msg) {
+    const ros::Time now = msg->header.stamp.isZero() ? ros::Time::now() : msg->header.stamp;
+    visualization_msgs::MarkerArray out;
+    auto clear = marker("", 0, 0, now);
+    clear.action = visualization_msgs::Marker::DELETEALL;
+    out.markers.push_back(clear);
+
+    int ox = -1, oy = -1, oz = -1;
+    for (const auto& f : msg->fields) {
+      if (f.name == "x") ox = f.offset;
+      else if (f.name == "y") oy = f.offset;
+      else if (f.name == "z") oz = f.offset;
+    }
+    if (ox < 0 || oy < 0 || msg->point_step == 0 || msg->data.empty()) {
+      ROS_WARN_THROTTLE(10, "LDMap centerline cloud has no x/y field, skipped");
+      centerline_ldmap_pub_.publish(out);
+      return;
+    }
+
+    const size_t count = static_cast<size_t>(msg->width) * msg->height;
+    std::vector<geometry_msgs::Point> run;
+    int marker_id = 0;
+    auto flush = [&]() {
+      if (run.size() < 2) {
+        run.clear();
+        return;
+      }
+      auto line =
+          marker("ldmap_centerline", marker_id++, visualization_msgs::Marker::LINE_LIST, now);
+      line.points = lineListPoints(run, true, centerline_dash_length_, centerline_dash_gap_);
+      line.scale.x = .16;
+      line.color.r = .10;
+      line.color.g = .85;
+      line.color.b = 1.0;
+      line.color.a = .95;
+      out.markers.push_back(line);
+      run.clear();
+    };
+    for (size_t i = 0; i < count; ++i) {
+      const uint8_t* base = msg->data.data() + i * msg->point_step;
+      float x = 0.f, y = 0.f, z = 0.f;
+      std::memcpy(&x, base + ox, sizeof(float));
+      std::memcpy(&y, base + oy, sizeof(float));
+      if (oz >= 0) std::memcpy(&z, base + oz, sizeof(float));
+      const auto p = point(x, y, z);
+      if (!run.empty()) {
+        const auto& q = run.back();
+        const double dx = p.x - q.x, dy = p.y - q.y;
+        if (std::sqrt(dx * dx + dy * dy) > centerline_jump_) flush();
+      }
+      run.push_back(p);
+    }
+    flush();
+    centerline_ldmap_pub_.publish(out);
   }
 
   ros::NodeHandle nh_, pnh_;
-  ros::Subscriber sub_, perception_sub_;
-  ros::Publisher pub_, perception_pub_, ego_vehicle_pub_, info_pub_, sign_info_pub_;
+  ros::Subscriber sub_, perception_sub_, ldmap_centerline_sub_;
+  ros::Publisher pub_, perception_pub_, ego_vehicle_pub_, info_pub_, sign_info_pub_,
+      binding_pub_;
+  ros::Publisher centerline_mapless_pub_, centerline_perception_pub_, centerline_ldmap_pub_;
   ros::Timer ego_vehicle_timer_;
-  std::string frame_id_, input_topic_, perception_topic_ ,ego_vehicle_mesh_;
+  std::string frame_id_, input_topic_, perception_topic_, ldmap_centerline_topic_,
+      ego_vehicle_mesh_;
+  double centerline_jump_;
+  std::string lane_context_csv_;
+  std::ofstream lane_csv_;
   double flash_hz_, front_gap_, face_sign_, dark_alpha_, axes_length_;
   double traffic_sign_symbol_gap_;
   double lane_dash_length_, lane_dash_gap_;

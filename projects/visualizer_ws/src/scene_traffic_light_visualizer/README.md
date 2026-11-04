@@ -13,6 +13,25 @@
 中的消息 MD5 一致，使用原始 `worldPointsReproj`、`colorId`、`lanelineTypeId` 和
 `edgeTypeId` 字段进行显示，不依赖 bag 中的空 `marker_results` 或派生 PointCloud。
 
+## 三路输入与中心线分组
+
+车道中心线有三家来源，回归时要能分开看，所以节点按输入分成三组发布，RViz 配置里
+也是三个分组，组名就是数据责任人：
+
+| 分组 | 订阅 | 输出话题 | 颜色 |
+|---|---|---|---|
+| maplessLM | `/maplesslm/scene_navi_map` | `centerline_mapless_markers` | 绿 `(0.05,1,0.12)` |
+| 感知 | `/perception/nv_cameras/road_geometry` | `centerline_perception_markers` | 橙 `(1,0.55,0.05)` |
+| LDMap | `/ehr/ldmap/centerline`（参数 `ldmap_centerline_topic`） | `centerline_ldmap_markers` | 青 `(0.10,0.85,1.0)` |
+
+- maplessLM 中心线取 `lanes[].centerLocalPoints`（空则 `centerPoints`），强制压到 z=0；
+- 感知中心线取 `roadGeometry.centerlineResults[].pointsBv`；
+- LDMap 用的是设备侧从 `roadstruct/RoadStruct` 拆出来的中心线点云：`roadstruct` 消息包
+  不在本工作区，且 `scene_navimap/RoadStruct` 的 md5 与 bag 里的对不上，不能直接订阅
+  `/ehr/ldmap`。点云按顺序连成折线，相邻点水平距离超过 `centerline_jump_threshold`
+  （默认 3.0 m）就断开另起一段，再按虚线参数切片。
+- 三路都按 `centerline_dash_length` / `centerline_dash_gap` 画虚线，线宽 0.16 m。
+
 ## 编译与运行
 
 ```bash
@@ -29,8 +48,9 @@ roslaunch scene_traffic_light_visualizer visualize.launch
 roslaunch scene_traffic_light_visualizer visualize.launch play_bag:=false
 ```
 
-可配置参数：`~input_topic`、`~perception_topic`、`~frame_id`、`~flash_hz`、`~dark_alpha`、
-`~front_gap`、`~face_offset_sign`、`~show_base_link_axes` 和 `~axes_length`。
+可配置参数：`~input_topic`、`~perception_topic`、`~ldmap_centerline_topic`、`~frame_id`、
+`~centerline_jump_threshold`、`~flash_hz`、`~dark_alpha`、`~front_gap`、`~face_offset_sign`、
+`~show_base_link_axes` 和 `~axes_length`。
 默认绘制 `base_link` 红色 X、绿色 Y、蓝色 Z 坐标轴。
 
 节点的全部运行参数统一写在 `config/visualizer.yaml`，`visualize.launch` 会将它加载到节点

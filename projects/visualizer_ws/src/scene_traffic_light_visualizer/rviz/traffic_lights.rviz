@@ -1,65 +1,210 @@
 Panels:
   - Class: rviz/Displays
+    Help Height: 70
     Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /自车（可视化自绘，非外部数据）1
+        - /输入① maplessLM 组｜/maplesslm/scene_navi_map1
+        - /输入② 感知组｜/perception/nv_cameras/road_geometry1
+        - /输入③ LDMap 组｜/ehr/ldmap1
+        - /标注面板（全部来自 maplessLM）1
+      Splitter Ratio: 0.7358778715133667
+    Tree Height: 427
+  - Class: rviz/Views
+    Expanded:
+      - /Current View1
+    Name: Views
+    Splitter Ratio: 0.5
+Preferences:
+  PromptSaveOnExit: true
+Toolbars:
+  toolButtonStyle: 2
 Visualization Manager:
   Class: ""
+  Displays:
+    - Alpha: 0.5
+      Cell Size: 5
+      Class: rviz/Grid
+      Color: 160; 160; 164
+      Enabled: true
+      Line Style:
+        Line Width: 0.029999999329447746
+        Value: Lines
+      Name: 参考网格 5m
+      Normal Cell Count: 0
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Plane: XY
+      Plane Cell Count: 40
+      Reference Frame: <Fixed Frame>
+      Value: true
+    - Class: rviz/Group
+      Displays:
+        - Class: rviz/MarkerArray
+          Enabled: true
+          Marker Topic: /traffic_light_visualizer/ego_vehicle_marker
+          Name: 自车模型 car1.dae（可视化自绘）
+          Namespaces:
+            ego_vehicle_mesh_: true
+          Queue Size: 1
+          Value: true
+      Enabled: true
+      Name: 自车（可视化自绘，非外部数据）
+    - Class: rviz/Group
+      Displays:
+        - Class: rviz/MarkerArray
+          Enabled: true
+          Marker Topic: /traffic_light_visualizer/centerline_mapless_markers
+          Name: 中心线 绿｜roadStructure.lanes[].centerLocalPoints
+          Namespaces:
+            lane_centerline: true
+          Queue Size: 10
+          Value: true
+        - Class: rviz/MarkerArray
+          Enabled: true
+          Marker Topic: /traffic_light_visualizer/markers
+          Name: 灯/停止线/车道边界｜trafficLights·stopLines·lines
+          Namespaces:
+            base_link_axes: true
+            base_link_axes_label: true
+            lane_id: true
+            lane_line_id: true
+            map_lane_line: true
+            traffic_light_housing: true
+            traffic_light_label: true
+            traffic_light_lamp: true
+            traffic_sign_face: true
+            traffic_sign_label: true
+            traffic_sign_plate: true
+            traffic_sign_symbol: true
+          Queue Size: 10
+          Value: true
+        - Alpha: 1
+          Autocompute Intensity Bounds: true
+          Autocompute Value Bounds:
+            Max Value: 10
+            Min Value: -10
+            Value: true
+          Axis: Z
+          Channel Name: intensity
+          Class: rviz/PointCloud2
+          Color: 255; 255; 255
+          Color Transformer: RGB8
+          Decay Time: 0
+          Enabled: true
+          Invert Rainbow: false
+          Max Color: 255; 255; 255
+          Min Color: 0; 0; 0
+          Name: 停止线点云 蓝｜/maplesslm/scene_navi_map/stopline（派生冗余，可关）
+          Position Transformer: XYZ
+          Queue Size: 2
+          Selectable: true
+          Size (Pixels): 4
+          Size (m): 0.009999999776482582
+          Style: Points
+          Topic: /maplesslm/scene_navi_map/stopline
+          Unreliable: false
+          Use Fixed Frame: true
+          Use rainbow: true
+          Value: true
+      Enabled: true
+      Name: 输入① maplessLM 组｜/maplesslm/scene_navi_map
+    - Class: rviz/Group
+      Displays:
+        - Class: rviz/MarkerArray
+          Enabled: true
+          Marker Topic: /traffic_light_visualizer/centerline_perception_markers
+          Name: 中心线 橙｜centerlineResults[].pointsBv
+          Namespaces:
+            perception_centerline: true
+          Queue Size: 10
+          Value: true
+        - Class: rviz/MarkerArray
+          Enabled: true
+          Marker Topic: /traffic_light_visualizer/perception_lane_markers
+          Name: 车道线/停止线/人行横道｜roadGeometry 各结果
+          Namespaces:
+            perception_lane_line: true
+          Queue Size: 10
+          Value: true
+      Enabled: true
+      Name: 输入② 感知组｜/perception/nv_cameras/road_geometry
+    - Class: rviz/Group
+      Displays:
+        - Class: rviz/MarkerArray
+          Enabled: true
+          Marker Topic: /traffic_light_visualizer/centerline_ldmap_markers
+          Name: 中心线 青｜/ehr/ldmap/centerline（roadstruct 拆分产物）
+          Namespaces:
+            ldmap_centerline: true
+          Queue Size: 10
+          Value: true
+      Enabled: true
+      Name: 输入③ LDMap 组｜/ehr/ldmap
+    - Class: rviz/Group
+      Displays:
+        - Class: scene_traffic_light_visualizer/TrafficLightInfoOverlay
+          Enabled: true
+          Name: 灯/停止线/车道 ID 面板
+          Position: Top Left
+          Topic: /traffic_light_visualizer/traffic_light_info
+          Value: true
+        - Class: scene_traffic_light_visualizer/TrafficLightInfoOverlay
+          Enabled: false
+          Name: 交通牌 ID 面板
+          Position: Bottom Left
+          Topic: /traffic_light_visualizer/traffic_sign_info
+          Value: false
+      Enabled: true
+      Name: 标注面板（全部来自 maplessLM）
+  Enabled: true
   Global Options:
     Background Color: 38; 38; 38
+    Default Light: true
     Fixed Frame: base_link
     Frame Rate: 30
-  Displays:
-    - Class: rviz/Grid
-      Name: Grid
-      Enabled: true
-      Cell Size: 5
-      Plane Cell Count: 40
-    - Class: rviz/MarkerArray
-      Name: Traffic Lights
-      Enabled: true
-      Marker Topic: /traffic_light_visualizer/markers
-      Queue Size: 10
-    - Class: rviz/MarkerArray
-      Name: Ego Vehicle
-      Enabled: true
-      Marker Topic: /traffic_light_visualizer/ego_vehicle_marker
-      Queue Size: 1
-    - Class: scene_traffic_light_visualizer/TrafficLightInfoOverlay
-      Name: Traffic Light Lane IDs
-      Enabled: true
-      Topic: /traffic_light_visualizer/traffic_light_info
-      Position: Top Left
-    - Class: scene_traffic_light_visualizer/TrafficLightInfoOverlay
-      Name: Traffic Sign Lane IDs
-      Enabled: true
-      Topic: /traffic_light_visualizer/traffic_sign_info
-      Position: Bottom Left
-    - Class: rviz/MarkerArray
-      Name: Perception Lane Lines
-      Enabled: true
-      Marker Topic: /traffic_light_visualizer/perception_lane_markers
-      Queue Size: 10
-    - Class: rviz/PointCloud2
-      Name: Stop Lines
-      Enabled: true
-      Topic: /maplesslm/scene_navi_map/stopline
-      Size (Pixels): 4
-      Style: Points
-  Enabled: true
   Name: root
   Tools:
     - Class: rviz/Interact
+      Hide Inactive Objects: true
     - Class: rviz/MoveCamera
     - Class: rviz/Select
+  Value: true
   Views:
     Current:
       Class: rviz/Orbit
-      Distance: 28
+      Distance: 208.58389282226562
+      Enable Stereo Rendering:
+        Stereo Eye Separation: 0.05999999865889549
+        Stereo Focal Distance: 1
+        Swap Stereo Eyes: false
+        Value: false
+      Field of View: 0.7853981852531433
       Focal Point:
-        X: 130
-        Y: -5
-        Z: 5
-      Pitch: 0.38
-      Yaw: 3.14
+        X: 72.83058166503906
+        Y: 4.845224380493164
+        Z: -130.616943359375
+      Focal Shape Fixed Size: true
+      Focal Shape Size: 0.05000000074505806
+      Invert Z Axis: false
+      Name: Current View
+      Near Clip Distance: 0.009999999776482582
+      Pitch: 1.1047967672348022
+      Target Frame: <Fixed Frame>
+      Yaw: 3.2150044441223145
+    Saved: ~
 Window Geometry:
-  Height: 900
-  Width: 1440
+  Displays:
+    collapsed: false
+  Height: 1016
+  Hide Left Dock: false
+  Hide Right Dock: false
+  QMainWindow State: 000000ff00000000fd0000000100000000000002910000039efc0200000002fb000000100044006900730070006c006100790073010000003d0000022e000000c900fffffffb0000000a0056006900650077007301000002710000016a000000a400ffffff000004a10000039e00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  Views:
+    collapsed: false
+  Width: 1848
+  X: 72
+  Y: 27

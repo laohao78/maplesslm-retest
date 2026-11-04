@@ -5,8 +5,17 @@ bag_playback_rate: 1.0
 
 # 坐标系与输入话题
 frame_id: base_link
+# 输入① 轻地图（maplessLM）输出的场景导航地图
 input_topic: /maplesslm/scene_navi_map
+# 输入② 感知车道线
 perception_topic: /perception/nv_cameras/road_geometry
+# 输入③ LDMap。
+# 设计说明书里 LDMap 的原始话题是 /ehr/ldmap（roadstruct/RoadStruct），但那个消息包
+# 不在本工作区里，且它的 md5 和 scene_navimap/RoadStruct 对不上，直接订阅会拿不到数据。
+# 设备侧已经把 RoadStruct 拆成了几路 PointCloud2，这里订阅其中的中心线点云。
+ldmap_centerline_topic: /ehr/ldmap/centerline
+# 中心线点云是打散的点：相邻两点水平距离超过这个值就认为换了线，断开另起一段。
+centerline_jump_threshold: 3.0
 
 # 虚线样式（单位：米）
 # 普通黄/白车道线间隔较小，绿色中心线间隔较大。
