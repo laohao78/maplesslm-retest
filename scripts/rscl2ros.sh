@@ -47,7 +47,10 @@ if [ "$BAG_COUNT" -eq 0 ]; then
 fi
 
 # 只 source ROS，绝不能 source env.bash
+# Noetic 的 setup 脚本里可能引用未绑定变量，source 时临时关掉 set -u。
+set +u
 source /opt/ros/noetic/setup.bash
+set -u
 export LD_LIBRARY_PATH="${MSGS_LIB}:${LD_LIBRARY_PATH:-}"
 
 # 没有 roscore 就拉一个

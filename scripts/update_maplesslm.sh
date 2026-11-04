@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
-# 更新 senseauto-maplesslm 到 0.261029.0915+eb5b926.dirty
-# 用法：sudo bash /home/dfyx/th_workspace/update_maplesslm.sh
+# 安装 senseauto-maplesslm 到 /opt/senseauto_active/（pkm 保留旧版本，只切软链）
+#
+# 用法：
+#   sudo bash update_maplesslm.sh                     # 自动取 ~/下载 下最新的 -Linux.tar.gz
+#   sudo bash update_maplesslm.sh <安装包路径>        # 指定安装包
+#
+# 装完记得重跑 add_a02006_scheme.sh：新模块自带一份 vehicle_list.yaml，
+# 会把 A02-006 的映射覆盖掉。
 set -euo pipefail
 
 PKM="/home/dfyx/rscl_install-V1.0_x86/l29_pkm_tools/build/senseauto-pkm"
-TAR="/home/dfyx/下载/senseauto-maplesslm-0.261029.0915+eb5b926.dirty-Linux.tar.gz"
 ACTIVE="/opt/senseauto_active/senseauto-maplesslm"
+DOWNLOAD_DIR="/home/dfyx/下载"
 
 if [ "$(id -u)" -ne 0 ]; then
   echo "ERROR: 请用 sudo 运行："
-  echo "  sudo bash $0"
+  echo "  sudo bash $0 ${1:-}"
   exit 1
 fi
 
@@ -18,8 +24,14 @@ if [ ! -x "$PKM" ]; then
   exit 1
 fi
 
-if [ ! -f "$TAR" ]; then
-  echo "ERROR: 安装包不存在: $TAR"
+if [ $# -ge 1 ]; then
+  TAR="$1"
+else
+  TAR="$(ls -t "$DOWNLOAD_DIR"/senseauto-maplesslm-*-Linux.tar.gz 2>/dev/null | head -1 || true)"
+fi
+
+if [ -z "${TAR:-}" ] || [ ! -f "$TAR" ]; then
+  echo "ERROR: 找不到安装包: ${TAR:-（$DOWNLOAD_DIR 下无 senseauto-maplesslm-*-Linux.tar.gz）}"
   exit 1
 fi
 
@@ -30,7 +42,6 @@ echo "当前版本: $OLD_VERSION"
 echo "目标安装包: $TAR"
 echo
 
-# 安装新模块。pkm 会保留旧版本目录，只切换 active 软链接。
 "$PKM" install --module "$TAR"
 
 echo
@@ -47,6 +58,9 @@ if [ "$NEW_TARGET" = "$OLD_TARGET" ]; then
   exit 2
 fi
 
-echo "更新完成。"
+echo "更新完成。下一步："
+echo "  1) 重跑车辆方案映射：sudo bash $(dirname "$0")/add_a02006_scheme.sh"
+echo "  2) 跑一遍验证：      bash $(dirname "$0")/run_new_maplesslm_test.sh \"\" 60"
+echo
 echo "回滚命令："
 echo "  sudo $PKM active $OLD_VERSION"

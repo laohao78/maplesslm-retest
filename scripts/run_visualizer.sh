@@ -12,8 +12,10 @@ WS="/home/dfyx/th_workspace/projects/visualizer_ws"
 # 只看我们自己跑出的结果时，另传 bags/maplesslm_out_check.000.bag
 BAG="${1:-$WS/../bags/original/00004-car001.006.20261026173558_1793007358894233344.bag}"
 
+set +u
 source /opt/ros/noetic/setup.bash
 source "$WS/devel/setup.bash"
+set -u
 
 if ! pgrep -x rosmaster >/dev/null; then
   echo "[visualizer] 启动 roscore ..."

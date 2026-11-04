@@ -1,11 +1,22 @@
 #!/usr/bin/env bash
 # 启动 maplesslm，同时录制输出话题，跑完统计条数
+# 用法：bash verify_maplesslm_outputs.sh <bag> [录制秒数]
 set -uo pipefail
 
-BAG="${1:-/home/dfyx/下载/00004-car001.006.20261026173558_1793007358894233344.rsclbag}"
+BAG="${1:-}"
+if [ -z "$BAG" ]; then
+  BAG="$(ls -t /home/dfyx/下载/*.rsclbag 2>/dev/null | head -1 || true)"
+fi
+if [ -z "$BAG" ] || [ ! -f "$BAG" ]; then
+  echo "ERROR: 找不到 bag（给定：${1:-未指定}）"
+  exit 1
+fi
+
 BAG_DIR="$(dirname "$BAG")"
 LOG_DIR="${BAG_DIR}/maplesslm_run_logs"
-OUT_BAG="/home/dfyx/下载/maplesslm_out_check"
+# 输出包按当前模块版本命名，避免覆盖历史基线（如 1029 版的 maplesslm_out_check）
+VER="$(basename "$(readlink -f /opt/senseauto_active/senseauto-maplesslm)" 2>/dev/null)"
+OUT_BAG="${OUT_BAG:-/home/dfyx/下载/maplesslm_out_${VER%%+*}}"
 PANGOLIN_LIB="/home/dfyx/th_workspace/.build/pangolin-install/lib"
 DAG="/opt/senseauto_active/senseauto-maplesslm/dag/rscl_maplesslm_nop_sdmap.dag"
 REC_SEC="${2:-50}"
@@ -68,8 +79,11 @@ REC_PID=$!
 
 sleep "$REC_SEC"
 
-kill -INT "$REC_PID" >/dev/null 2>&1
-wait "$REC_PID" 2>/dev/null
+# 收尾：显式停掉录制/回放/模块，不依赖 trap（脚本中途异常退出时 trap 不总跑）
+kill -INT "${REC_PID:-0}" >/dev/null 2>&1 || true
+wait "${REC_PID:-0}" 2>/dev/null || true
+sleep 1
+kill -9 "${PLAY_PID:-0}" "${MB_PID:-0}" >/dev/null 2>&1 || true
 sleep 1
 
 echo "[4/4] recorded bag:"
@@ -80,4 +94,8 @@ if [ -z "$REC_FILE" ]; then
   echo "没有封口的 bag 文件"
   exit 2
 fi
-rsclbag info "$REC_FILE" 2>&1 | grep -v '/tmp/logs' | grep -E '^\s*(-|Bag|Messages|/|[0-9])|Channel|Duration|StartTime|EndTime' | head -40
+rsclbag info "$REC_FILE" 2>&1 | grep -vE "rsclbag_00|fd_ ==" \
+  | grep -E 'BagPath|BeginTime|EndTime|Duration|DroppedCount|NumberOfChannel|Messages Per Channel|^ - /'
+
+# 走到这里说明录制与统计都成功了；上面的 pipeline 会因 SIGPIPE/pipefail 返回非 0，不代表失败
+exit 0

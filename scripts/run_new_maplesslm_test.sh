@@ -1,9 +1,26 @@
 #!/usr/bin/env bash
 # 用更新后的 senseauto-maplesslm 跑一遍 bag 冒烟测试
-# 用法：bash /home/dfyx/th_workspace/run_new_maplesslm_test.sh <bag>
+# 用法：bash /home/dfyx/th_workspace/run_new_maplesslm_test.sh <bag> [秒数]
+#       bag 留空或省略时，取 ~/下载 下最新的 .rsclbag
 set -uo pipefail
 
-BAG="${1:-/home/dfyx/下载/00004-car001.006.20261026173558_1793007358894233344.rsclbag}"
+BAG="${1:-}"
+if [ -z "$BAG" ]; then
+  BAG="$(ls -t /home/dfyx/下载/*.rsclbag 2>/dev/null | head -1 || true)"
+fi
+if [ -z "$BAG" ] || [ ! -f "$BAG" ]; then
+  echo "ERROR: 找不到 bag"
+  echo "  给定: ${1:-（未指定）}"
+  echo "  ~/下载 下可用的包："
+  ls -1t /home/dfyx/下载/*.rsclbag 2>/dev/null | head -10 | sed 's/^/    /' || echo "    （没有）"
+  exit 1
+fi
+echo "使用 bag: $BAG"
+
+# sudo 安装模块后 /tmp/logs 可能变回 root:root，此时日志写不进去（刷 fd_ == nullptr），不影响功能
+if [ ! -w /tmp/logs ]; then
+  echo "WARN: /tmp/logs 不可写，运行中会刷 'fd_ == nullptr'，不影响结果。修法：sudo chmod 777 /tmp/logs"
+fi
 RUN_SEC="${2:-0}"
 BAG_DIR="$(dirname "$BAG")"
 LOG_DIR="${BAG_DIR}/maplesslm_run_logs"
