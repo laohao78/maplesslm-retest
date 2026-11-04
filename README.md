@@ -7,30 +7,37 @@
 ```
 th_workspace/
 ├── README.md          ← 唯一入口
-├── docs/              文档，按主题分 4 类
-│   ├── 01-环境与工具/   9 篇
-│   ├── 02-接口与数据/   4 篇
-│   ├── 03-问题分析/     5 篇
-│   └── 04-总结与要求/   3 篇
-├── scripts/           可执行脚本（9 个）
+├── docs/              文档，按主题分 6 类
+│   ├── 01-环境与工具/   11 篇
+│   ├── 02-接口与数据/    4 篇
+│   ├── 03-问题分析/      5 篇
+│   ├── 04-总结与要求/    4 篇
+│   ├── 05-回归复测/      4 篇
+│   ├── 06-工作日志/      2 篇
+│   └── figures/         文档引用的截图（12 张）
+├── scripts/           可执行脚本（18 个）
 ├── projects/          可自由修改的工程与数据
 ├── refs/              只读基线
 │   ├── 行车融合定位学习资料/   理论（第一天）
 │   ├── 段钧珂交接/             交接材料（第二天）
 │   ├── SenseautoViewer-*/      厂家可视化工具
-│   └── 原始资料/              别人给的 4 个 xlsx + 1 张截图
+│   └── 原始资料/              别人给的 5 个 xlsx + 1 张截图
 └── .build/            Pangolin 编译产物
 ```
 
+> 目录约定：**不再按天建目录**。新文档按主题进 `docs/0N-xxx/`，截图统一放
+> `docs/figures/`（不跟着某篇文档走，因为一张图常被几篇引用），原始表格进
+> `refs/原始资料/`，脚本进 `scripts/`。
+
 | 目录 | 内容 |
 |---|---|
-| [docs/](docs) | 全部文档，按主题分四类，见下表 |
+| [docs/](docs) | 全部文档，按主题分六类，见下表；截图在 [docs/figures/](docs/figures) |
 | [scripts/](scripts) | 全部脚本，见下表 |
 | [projects/](projects) | `visualizer_ws/`（可视化工作区）、`bags/`（转换后的 ROS 包）、`noa3_centerline_gap-2026-10-30/`、`smoke_test-tunnel_toolkit-2026-10-29/`、`我的改动.md`（对副本做过什么） |
 | [refs/](refs) | [段钧珂交接/](refs/段钧珂交接)、[行车融合定位学习资料/](refs/行车融合定位学习资料)、[SenseautoViewer/](refs/SenseautoViewer-ubuntu2004-0.47.1-20251121)、[原始资料/](refs/原始资料) —— **只读基线，不修改** |
 | `.build/` | Pangolin v0.6 源码与安装产物（用户目录，不污染系统） |
 
-### 01-环境与工具（9 篇）
+### 01-环境与工具（11 篇）
 
 跑通环境、看懂数据要用的东西。**要动手时先看这一组。**
 
@@ -45,6 +52,8 @@ th_workspace/
 | [段钧珂工作解读.md](docs/01-环境与工具/段钧珂工作解读.md) | 交接材料的梳理：他做了什么、工具清单、接手顺序 |
 | [对比-odom-2026-10-29.md](docs/01-环境与工具/对比-odom-2026-10-29.md) | 新旧版本定位结果的定量对比与结论 |
 | [对比-scene_navi_map-2026-10-29.md](docs/01-环境与工具/对比-scene_navi_map-2026-10-29.md) | 两份地图车道线几何的一致性对比 |
+| [可视化数据归属-2026-11-04.md](docs/01-环境与工具/可视化数据归属-2026-11-04.md) | 三路中心线 / 标注面板 / 绑定结论各自属于谁，出问题先找谁 |
+| [mapless为什么需要标定.md](docs/01-环境与工具/mapless为什么需要标定.md) | 「mapless」不等于不用标定：DAG 和文件层面到底读了哪些标定 |
 
 ### 02-接口与数据（4 篇）
 
@@ -69,17 +78,45 @@ th_workspace/
 | [董杰经办问题-2026-11-02.md](docs/03-问题分析/董杰经办问题-2026-11-02.md) | M18 / S31 集成缺陷表里经办人含「董」的 64 条全量 |
 | [双黄线匹配错车道-2026-11-02.md](docs/03-问题分析/双黄线匹配错车道-2026-11-02.md) | 双黄线相关 22 条的四种归因 |
 
-### 04-总结与要求（3 篇）
+### 04-总结与要求（4 篇）
 
 | 文档 | 内容 |
 |---|---|
 | [四天发展总结-2026-11-02.md](docs/04-总结与要求/四天发展总结-2026-11-02.md) | 四天（学原理 / 接工具 / 盘问题 / 定根因）的完整回顾与自评 |
+| [foxglove可视化插件-需求-2026-11-04.md](docs/04-总结与要求/foxglove可视化插件-需求-2026-11-04.md) | 绑定结论的输出规范 + 本机参考实现，交给可视化组集成进 rscl 插件 |
 | [第二天要求.md](docs/04-总结与要求/第二天要求.md) | 原始任务：第二天到手资料清单与启动命令 |
 | [第三天要求.md](docs/04-总结与要求/第三天要求.md) | 原始任务：根据表格反馈与相应 bag 分析问题所在 |
 
 > 第一天的材料在 [refs/行车融合定位学习资料/](refs/行车融合定位学习资料)，是只读基线，笔记不搬。
 
+### 05-回归复测（4 篇）
+
+长期任务：每版 maplesslm 拿一批问题包做复测。**要推进这项工作时看这一组。**
+
+| 文档 | 内容 |
+|---|---|
+| [复测工作流-2026-11-02.md](docs/05-回归复测/复测工作流-2026-11-02.md) | 任务拆解、包里旧输出的用法、案例库设计、五步流水线、三级评判、里程碑 |
+| [最简复测工作流.md](docs/05-回归复测/最简复测工作流.md) | 只想"装新版 → 出 fix 包"时最短的一条路，不做好坏对比 |
+| [421复测结论-2026-11-04.md](docs/05-回归复测/421复测结论-2026-11-04.md) | 00421 的 −90° 不是版本退化，是车参选错；附判定方法与证据 |
+| [我的理解.md](docs/05-回归复测/我的理解.md) | 对复测任务边界的理解 |
+
+### 06-工作日志（2 篇）
+
+按天记的工作记录，写给董杰看；具体结论都沉淀在上面各主题目录里。
+
+| 文档 | 内容 |
+|---|---|
+| [第五天-我的工作.md](docs/06-工作日志/第五天-我的工作.md) | 定位问题、开始用 foxglove 主动定位；提出"当前车道 → 灯 / 停止线"可视化的想法 |
+| [第六天-我的工作.md](docs/06-工作日志/第六天-我的工作.md) | 三路输入分组、带进度条回放器、绑定结论两行输出、421 复测 |
+
+### figures/
+
+文档引用的截图（RViz 显示树、绑定结论三态、回放器、三路中心线对比）。
+各文档里用 `docs/figures/xxx.png` 引用；新增截图也放这里，不要建按天的子目录。
+
 ### 脚本（scripts/）
+
+**跑模块 / 转包 / 看数据**
 
 | 脚本 | 作用 |
 |---|---|
@@ -87,11 +124,25 @@ th_workspace/
 | [run_new_maplesslm_test.sh](scripts/run_new_maplesslm_test.sh) | 回放 bag 并启动 maplesslm。用法：`bash run_new_maplesslm_test.sh <bag> [运行秒数]`，车辆号用 `VEHICLE_ID=A02-006` 覆盖 |
 | [verify_maplesslm_outputs.sh](scripts/verify_maplesslm_outputs.sh) | 边跑边录制输出话题，跑完打印各通道条数 |
 | [check_maplesslm_outputs.sh](scripts/check_maplesslm_outputs.sh) | 运行期间检查输出话题是否有数据 |
+| [make_fix_bag.sh](scripts/make_fix_bag.sh) | 用新版 maplesslm 重算一个包，产出"同输入、新输出"的 `-fix` 包 |
 | [add_a02006_scheme.sh](scripts/add_a02006_scheme.sh) | 给 `vehicle_list.yaml` 补 `A02-006: GAC_A02` 映射，需 sudo |
 | [rscl2ros.sh](scripts/rscl2ros.sh) | rsclbag → ROS bag 转换（封装 `msg_transform`，自动处理 6 个环境坑） |
 | [run_visualizer.sh](scripts/run_visualizer.sh) | 起 RViz 看 `scene_navi_map`（自动 roscore + 回放 + 节点） |
-| [compare_odom.py](scripts/compare_odom.py) | 对比两个包的定位结果 |
+| [run_visualizer_player.sh](scripts/run_visualizer_player.sh) | 一键起"可视化节点 + RViz + 带进度条回放器" |
+
+**分析 / 对比**
+
+| 脚本 | 作用 |
+|---|---|
+| [bag_player_gui.py](scripts/bag_player_gui.py) | 带进度条的回放器：暂停/步进/调速/循环，显示包内时间与北京时间 |
+| [extract_lane_context.py](scripts/extract_lane_context.py) | 直接从 rsclbag 流式抽逐帧"自车上下文"表（不吃 ROS） |
+| [compare_retest.py](scripts/compare_retest.py) | 对比旧输出与新 fix 包的自车上下文，判定"这次重跑能不能用" |
+| [analyze_laneline_jumps.py](scripts/analyze_laneline_jumps.py) | 分析车道线帧间跳动、是否横穿自车轨迹 |
+| [compare_centerlines.py](scripts/compare_centerlines.py) | 三路中心线（maplessLM / 感知 / LDMap）横向偏差对比 |
 | [compare_maps.py](scripts/compare_maps.py) | 对比两个包的地图几何 |
+| [compare_odom.py](scripts/compare_odom.py) | 对比两个包的定位结果 |
+| [compare_bag_channels.py](scripts/compare_bag_channels.py) | 对比两个 rsclbag 的通道清单与各通道条数 |
+| [map_census.py](scripts/map_census.py) | 对 `scene_navi_map` 做普查，可单包也可两包对比 |
 
 ## 版本管理
 
@@ -105,7 +156,7 @@ cd /home/dfyx/th_workspace && git status && git log --oneline
 
 | 项 | 状态 |
 |---|---|
-| maplesslm | `0.261029.0915+eb5b926.dirty`（`/opt/senseauto_active/senseauto-maplesslm`） |
+| maplesslm | `0.261102.1106+b0428d5.dirty`（`/opt/senseauto_active/senseauto-maplesslm`，2026-11-02 升级；旧版 `0.261029.0915+eb5b926.dirty` 保留可回滚） |
 | 运行 DAG | `rscl_maplesslm_nop_sdmap.dag` |
 | libpangolin.so | 本机原本缺失，已编译 v0.6 到 [.build/pangolin-install/lib/](.build/pangolin-install/lib) |
 | `/tmp/logs` | 已 `chmod 777`，之前满屏 `Permission denied` 的问题消失 |

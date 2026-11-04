@@ -28,9 +28,6 @@ projects/visualizer_ws/src/scene_traffic_light_visualizer/dae/
 *.bag
 *.bag.active
 
-# 测试问题管理表原始 xlsx（195 MB，含大量内嵌图片；原件另存于 ~/下载/）
-第三天/*.xlsx
-
 # ── Python ─────────────────────────────────────────────────
 __pycache__/
 *.py[cod]
