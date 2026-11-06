@@ -167,7 +167,12 @@ else
   WAIT_SEC="${WAIT_SEC:-120}"
 fi
 echo "[4/5] 回放中，预计 ${WAIT_SEC} 秒..."
-sleep "$(printf '%.0f' "$WAIT_SEC")"
+# 等回放进程真正退出（含启动延迟），而不是睡固定时长；
+# 否则会提前停录，尾几秒数据全丢（相机丢帧即由此来）。超时 60 s 兜底。
+for _ in $(seq 1 $(( ${WAIT_SEC%.*} + 60 ))); do
+  kill -0 "$PLAY_PID" 2>/dev/null || break
+  sleep 1
+done
 sleep 5
 
 # 5. 收尾
@@ -184,16 +189,24 @@ if [ -z "$RAW_FILE" ]; then
   exit 2
 fi
 
-# 把无 header 的相机通道从原包按同一时间窗口取出来，再合进录制包
+# 把无 header 的相机通道从原包取出来，再合进录制包。
 FIX_FILE="${OUT}.rsclbag"
 if [ "${#CAM_PRESENT[@]}" -gt 0 ]; then
-  echo "合并相机通道（从原包原样取，多给 0.3 s 余量）..."
-  B_NS="$(rsclbag info "$RAW_FILE" 2>/dev/null | grep -oP 'BeginTime\(ns\):\s*\K[0-9]+' | head -1)"
-  E_NS="$(rsclbag info "$RAW_FILE" 2>/dev/null | grep -oP 'EndTime\(ns\):\s*\K[0-9]+' | head -1)"
-  E_NS=$((E_NS + 300000000))
+  CAM_FILTER_ARGS=()
+  if [ "$RUN_SEC" -gt 0 ]; then
+    echo "合并相机通道（从原包原样取，前后各给 5 s 余量）..."
+    B_NS="$(rsclbag info "$RAW_FILE" 2>/dev/null | grep -oP 'BeginTime\(ns\):\s*\K[0-9]+' | head -1)"
+    E_NS="$(rsclbag info "$RAW_FILE" 2>/dev/null | grep -oP 'EndTime\(ns\):\s*\K[0-9]+' | head -1)"
+    B_NS=$((B_NS - 5000000000))
+    E_NS=$((E_NS + 5000000000))
+    CAM_FILTER_ARGS=(--begin_time_ns "$B_NS" --end_time_ns "$E_NS")
+  else
+    # 全量回放直接取全部相机帧。即使前后放宽 5 s，时间窗过滤仍会裁掉开头数十帧。
+    echo "合并相机通道（全量回放，从原包取全部相机帧）..."
+  fi
   rm -f "${OUT}_cam"*
   rsclbag filter -i "$BAG" --included "${CAM_PRESENT[@]}" --out_compress lz4 \
-    --begin_time_ns "$B_NS" --end_time_ns "$E_NS" "${OUT}_cam" \
+    "${CAM_FILTER_ARGS[@]}" "${OUT}_cam" \
     >"$LOG_DIR/fix_filter_cam.log" 2>&1
   rm -f "$FIX_FILE"
   rsclbag filter -i "$RAW_FILE" -i "${OUT}_cam.rsclbag" --out_compress lz4 "${OUT%.rsclbag}" \
