@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 把 A02-006 映射到 GAC_A02 传感器方案
-# 用法：sudo bash /home/dfyx/th_workspace/add_a02006_scheme.sh
+# 用法：sudo bash scripts/retest/install/add_a02006_scheme.sh
 #
 # 注意：修改的是 vendored 配置，更新 senseauto-vehicle-config 模块后可能被覆盖，需要重跑。
 set -euo pipefail

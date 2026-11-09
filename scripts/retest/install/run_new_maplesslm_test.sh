@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 用更新后的 senseauto-maplesslm 跑一遍 bag 冒烟测试
-# 用法：bash /home/dfyx/th_workspace/run_new_maplesslm_test.sh <bag> [秒数]
+# 用法：bash scripts/retest/install/run_new_maplesslm_test.sh <bag> [秒数]
 #       bag 留空或省略时，取 ~/下载 下最新的 .rsclbag
 set -uo pipefail
 

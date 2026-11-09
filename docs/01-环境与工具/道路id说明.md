@@ -257,7 +257,7 @@ LinkIDType = { tileID: 3, linkID: 1, rawID: 12884901889 }
 |---|---|---|
 | 两次运行的地图之间 | ✅ 同一个 `Lane.id` | — |
 | SD 路网 ↔ 局部路段 | ❌ 没有 id 引用字段 | 几何最近邻 |
-| 地图 ↔ 感知车道线 | ❌ 感知那边只有 `int16` 帧内序号 | 几何最近邻（`scripts/compare_odom.py` 那类做法） |
+| 地图 ↔ 感知车道线 | ❌ 感知那边只有 `int16` 帧内序号 | 几何最近邻（`scripts/retest/compare_odom.py` 那类做法） |
 | 地图 ↔ 交通标志/红绿灯 | ✅ `TrafficSign.laneIdVector` / `TrafficLight.laneIdVector` 指向 `Lane.id` | — |
 
 > **凡跨层的对比，id 一律用不上。**这不是实现偷懒，是数据本身就没有这个索引 —— 所以「建图—感知一致性」只能靠几何计算。

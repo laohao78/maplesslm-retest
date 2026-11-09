@@ -3,7 +3,7 @@
 
 用法：
   rscl_channel echo -b <bag> /maplesslm/scene_navi_map 2>/dev/null \
-    | python3 -I scripts/extract_lane_context.py > ctx.csv
+    | python3 -I scripts/retest/extract_lane_context.py > ctx.csv
 
 输出列（逗号分隔，无引号）：
   t_ns           roadStructure.mapHeader.timestampNs

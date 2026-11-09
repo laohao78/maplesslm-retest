@@ -34,34 +34,38 @@ DAG="/opt/senseauto_active/senseauto-maplesslm/dag/rscl_maplesslm_nop_sdmap.dag"
 PANGOLIN_LIB="/home/dfyx/th_workspace/.build/pangolin-install/lib"
 mkdir -p "$LOG_DIR"
 
-# 车辆标定选错会让 naviTopo 整体偏航（S31A 包配 A02-006 会差 ~90°，输出跑飞）。
+# 车参兜底用 default（GAC_A02，GNSS→车体带 ~90° 旋转），和大多数车一致。
+# 不要兜底成 A02-006：它是单位阵，只适合 A02-006 自己，套到别的车上输出会整体偏 90°。
+DEFAULT_VID=default
+VID="${VEHICLE_ID:-$DEFAULT_VID}"
+
+# 车辆标定选错会让 naviTopo 整体偏航（S31A 包套 A02-006 的单位阵会差 ~90°，输出跑飞）。
 # 本机没有 S31A 车参，先用底盘话题提示，避免又默默跑出一份错输出。
 # 注意用 grep -c 读完输出，grep -q 提前关管道会让 rsclbag 卡死。
 if [ -z "${VEHICLE_ID:-}" ] && \
    [ "$(rsclbag info "$BAG" 2>/dev/null | grep -c '/driver/chassis_info_s31a')" -gt 0 ]; then
-  echo "ERROR: 这个包是 S31A 平台（/driver/chassis_info_s31a），不能套默认的 A02-006 标定。"
-  echo "       本机没有 S31A 车参，可先用 VEHICLE_ID=epai8-001 近似（GNSS→车体同样带 90° 旋转）。"
+  echo "ERROR: 这个包是 S31A 平台（/driver/chassis_info_s31a），本机没有 S31A 车参。"
+  echo "       默认 $DEFAULT_VID 只是近似，请显式指定并确认："
   echo "       例: VEHICLE_ID=epai8-001 bash $0 $BAG"
   exit 1
 fi
 
 # 包名里的 00<车号> 往往就是这台车的车号（00421-car001... → A02-421）。
-# 车参目录里已有这套配置却用了别的（默认 A02-006 是单位阵、别人是 90° 旋转），
+# 车参目录里已有这套配置却用了别的（A02-006 是单位阵、其余多数带 90° 旋转），
 # 输出会整体偏 90°：位置差几十米、curLaneId 大面积为 0，看着像“新版本坏了”。
 # 与其事后查半天，不如开跑前就拦下来。
 CAR_NO="$(basename "$BAG" | sed -n 's/^00\([0-9]\+\)-car.*/\1/p')"
 VCFG=/opt/senseauto_active/senseauto-vehicle-config/vehicle
-if [ -n "$CAR_NO" ] && [ -d "$VCFG/A02-$CAR_NO" ] && \
-   [ "${VEHICLE_ID:-A02-006}" != "A02-$CAR_NO" ]; then
+if [ -n "$CAR_NO" ] && [ -d "$VCFG/A02-$CAR_NO" ] && [ "$VID" != "A02-$CAR_NO" ]; then
   echo "ERROR: 包号暗示这台车是 A02-$CAR_NO（$VCFG/A02-$CAR_NO 存在），"
-  echo "       但当前 VEHICLE_ID=${VEHICLE_ID:-A02-006}。选错会让自车整体偏 90°。"
+  echo "       但当前 VEHICLE_ID=$VID。选错会让自车整体偏 90°。"
   echo "       确认是这辆车就: VEHICLE_ID=A02-$CAR_NO bash $0 $BAG"
   echo "       不是就显式指定正确的 VEHICLE_ID。"
   exit 1
 fi
 
 # 打印选中的车参里 GNSS 外参是"单位阵"还是"90° 旋转"，方便一眼核对
-GNSS_CFG="$VCFG/${VEHICLE_ID:-A02-006}/gnss/gnss-to-car_center-extrinsic.json"
+GNSS_CFG="$VCFG/$VID/gnss/gnss-to-car_center-extrinsic.json"
 if [ -f "$GNSS_CFG" ]; then
   python3 -I - "$GNSS_CFG" <<'PY'
 import json, sys
@@ -84,7 +88,7 @@ export launcher_rec_start=0
 export launcher_online=False
 export launcher_mode=mdc/offline_st_maplesslm_nop_sdmap
 export launcher_data_path="$BAG_DIR"
-VEHICLE_ID="${VEHICLE_ID:-A02-006}"
+VEHICLE_ID="$VID"
 export launcher_vehicle_id="$VEHICLE_ID"
 export launcher_place=SH-LG
 export launcher_cache_vehicle_id="$VEHICLE_ID"
@@ -228,3 +232,27 @@ rsclbag info "$FIX_FILE" 2>&1 | grep -vE "rsclbag_00|fd_ ==" \
 echo
 echo "=== 与原包逐通道对比 ==="
 python3 -I "$(dirname "$0")/compare_bag_channels.py" "$BAG" "$FIX_FILE"
+CMP_RC=$?
+
+# 输出频率：rsclbag info --detail 里每个通道自带 Msg Hz / Overall Hz，直接读，不用另算。
+# Msg Hz = 通道首尾消息之间；Overall Hz = 除以整包时长（新版起步晚几秒，这个会略低）。
+echo
+echo "=== 输出话题频率（原包 vs fix） ==="
+rsclbag info --detail "$BAG"      2>/dev/null | grep -vE "fd_ ==|rsclbag_00" >"$LOG_DIR/hz_orig.txt"
+rsclbag info --detail "$FIX_FILE" 2>/dev/null | grep -vE "fd_ ==|rsclbag_00" >"$LOG_DIR/hz_fix.txt"
+hz_line() { # $1=info 文本 $2=通道
+  awk -v c="$2" '
+    $0 ~ ("- " c " +[0-9]+$") { n=$NF; hit=1; printf "条数=%-7s ", n; next }
+    hit && /Msg Hz/     { v=$0; sub(/.*\[ /,"",v); sub(/ \].*/,"",v); printf "Msg=%-8s ", v; next }
+    hit && /Overall Hz/ { v=$0; sub(/.*\[ /,"",v); sub(/ \].*/,"",v); printf "Overall=%s", v; hit=0 }
+  ' "$1"
+}
+for ch in /maplesslm/scene_navi_map /maplesslm/scene_navi_map_online /localization/odomstate_info; do
+  o="$(hz_line "$LOG_DIR/hz_orig.txt" "$ch")"
+  n="$(hz_line "$LOG_DIR/hz_fix.txt" "$ch")"
+  printf "%-34s 原包 %s\n" "$ch" "${o:-（无此通道）}"
+  printf "%-34s fix  %s\n" "$ch" "${n:-（无此通道）}"
+done
+rm -f "$LOG_DIR/hz_orig.txt" "$LOG_DIR/hz_fix.txt"
+
+exit "$CMP_RC"
