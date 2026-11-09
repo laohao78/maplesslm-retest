@@ -18,7 +18,7 @@ projects/visualizer_ws/install/
 projects/visualizer_ws/logs/
 
 # 车辆 3D 模型（88 MB，交接原件里有，不必重复入库）
-projects/visualizer_ws/src/scene_traffic_light_visualizer/dae/
+projects/visualizer_ws/src/mapless_scene_visualizer/dae/
 
 # Python 虚拟环境
 .venv/

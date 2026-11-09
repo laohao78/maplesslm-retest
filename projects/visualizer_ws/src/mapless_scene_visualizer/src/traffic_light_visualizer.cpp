@@ -497,7 +497,7 @@ class TrafficLightVisualizer {
     pnh_.param("axes_length", axes_length_, 4.0);
     pnh_.param("show_ego_vehicle", show_ego_vehicle_, true);
     pnh_.param("ego_vehicle_mesh", ego_vehicle_mesh_,
-               std::string("package://scene_traffic_light_visualizer/dae/models/Audi_R8.dae"));
+               std::string("package://mapless_scene_visualizer/dae/models/Audi_R8.dae"));
     pnh_.param("ego_vehicle_mesh_scale", ego_vehicle_mesh_scale_, 1.0);
     pnh_.param("ego_vehicle_mesh_z", ego_vehicle_mesh_z_, 0.0);
     pnh_.param("ego_vehicle_publish_hz", ego_vehicle_publish_hz_, 10.0);

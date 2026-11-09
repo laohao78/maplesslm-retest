@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.0.2)
-project(scene_traffic_light_visualizer)
+project(mapless_scene_visualizer)
 find_package(catkin REQUIRED COMPONENTS roscpp rospy scene_navimap road_geometry geometry_msgs std_msgs visualization_msgs rviz pluginlib)
 find_package(Qt5 REQUIRED COMPONENTS Widgets)
 set(CMAKE_AUTOMOC ON)
@@ -20,5 +20,16 @@ install(FILES plugin_description.xml DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINAT
 catkin_install_python(PROGRAMS
   scripts/traffic_light_visualizer.py
   scripts/play_bag_from_config.py
+  scripts/feature2_centerline_offsets.py
+  scripts/prepare_viz_bag.py
+  # 功能①的离线流程（报告）和功能②的离线量测，和可视化流程放在同一个包里
+  scripts/binding_report.py
+  scripts/binding_report_chart.py
+  scripts/measure_centerline_offsets.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
+# viz_common.py / centerline_geom.py 是被 import 的模块，不能放进 catkin_install_python：那个命令
+# 在 devel 空间生成的是“转去执行源文件”的 wrapper，当模块 import 时里面没有任何定义（AttributeError）。
+# devel 空间由脚本里的 sys.path 兜底，install 空间拷真实文件。
+install(FILES scripts/viz_common.py scripts/centerline_geom.py
+        DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION})
 install(DIRECTORY launch rviz dae config DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION})

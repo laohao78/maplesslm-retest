@@ -2,9 +2,9 @@
 # 启动 SceneNaviMap 可视化（RViz + 自动回放 bag）
 #
 # 用法:
-#   bash run_visualizer.sh              # 用默认 bag
-#   bash run_visualizer.sh <另一个.bag>  # 换包
-#   bash run_visualizer.sh ""           # 不回放，只接在线话题
+#   bash projects/visualizer_ws/src/mapless_scene_visualizer/scripts/run_visualizer.sh              # 用默认 bag
+#   bash projects/visualizer_ws/src/mapless_scene_visualizer/scripts/run_visualizer.sh <另一个.bag>  # 换包
+#   bash projects/visualizer_ws/src/mapless_scene_visualizer/scripts/run_visualizer.sh ""           # 不回放，只接在线话题
 set -u
 
 WS="/home/dfyx/th_workspace/projects/visualizer_ws"
@@ -29,8 +29,8 @@ if [ -n "$BAG" ]; then
     exit 1
   fi
   echo "[visualizer] 回放: $BAG"
-  exec roslaunch scene_traffic_light_visualizer visualize.launch bag_path:="$BAG"
+  exec roslaunch mapless_scene_visualizer visualize.launch bag_path:="$BAG"
 else
   echo "[visualizer] 只接在线话题，不回放"
-  exec roslaunch scene_traffic_light_visualizer visualize.launch play_bag:=false
+  exec roslaunch mapless_scene_visualizer visualize.launch play_bag:=false
 fi

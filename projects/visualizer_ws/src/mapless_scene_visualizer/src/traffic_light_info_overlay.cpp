@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace scene_traffic_light_visualizer {
+namespace mapless_scene_visualizer {
 // RViz 原生 TEXT_VIEW_FACING 属于三维世界，会随相机移动。
 // 该 Display 插件使用 Ogre Overlay，把关联信息固定在渲染窗口左上角。
 class TrafficLightInfoOverlay : public rviz::Display {
@@ -228,6 +228,6 @@ class TrafficLightInfoOverlay : public rviz::Display {
   Ogre::OverlayContainer* binding_panel_ = nullptr;
   Ogre::TextAreaOverlayElement* binding_text_ = nullptr;
 };
-}  // namespace scene_traffic_light_visualizer
-PLUGINLIB_EXPORT_CLASS(scene_traffic_light_visualizer::TrafficLightInfoOverlay, rviz::Display)
+}  // namespace mapless_scene_visualizer
+PLUGINLIB_EXPORT_CLASS(mapless_scene_visualizer::TrafficLightInfoOverlay, rviz::Display)
 #include "traffic_light_info_overlay.moc"

@@ -146,20 +146,35 @@ Visualization Manager:
       Name: 输入③ LDMap 组｜/ehr/ldmap
     - Class: rviz/Group
       Displays:
-        - Class: scene_traffic_light_visualizer/TrafficLightInfoOverlay
+        - Class: mapless_scene_visualizer/TrafficLightInfoOverlay
           Enabled: true
           Name: 灯/停止线/车道 ID 面板
           Position: Top Left
           Topic: /traffic_light_visualizer/traffic_light_info
           Value: true
-        - Class: scene_traffic_light_visualizer/TrafficLightInfoOverlay
+        - Class: mapless_scene_visualizer/TrafficLightInfoOverlay
           Enabled: false
           Name: 交通牌 ID 面板
           Position: Bottom Left
           Topic: /traffic_light_visualizer/traffic_sign_info
           Value: false
       Enabled: true
-      Name: 标注面板（全部来自 maplessLM）
+      Name: 功能① 结论播报｜灯/停止线/车道 ID 面板（全部来自 maplessLM）
+    - Class: rviz/Group
+      Displays:
+        - Class: rviz/MarkerArray
+          Enabled: true
+          Marker Topic: /centerline_offsets/markers
+          Name: 计算段 + x=0 横断面 + 读数｜window/section/tick
+          Namespaces:
+            window: true
+            section: true
+            tick: true
+            text: true
+          Queue Size: 10
+          Value: true
+      Enabled: true
+      Name: 功能② 中心线横向差｜/centerline_offsets/markers
   Enabled: true
   Global Options:
     Background Color: 38; 38; 38
@@ -176,7 +191,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz/Orbit
-      Distance: 208.58389282226562
+      Distance: 68
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -184,17 +199,17 @@ Visualization Manager:
         Value: false
       Field of View: 0.7853981852531433
       Focal Point:
-        X: 72.83058166503906
-        Y: 4.845224380493164
-        Z: -130.616943359375
+        X: 0
+        Y: -2
+        Z: 0
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 1.1047967672348022
+      Pitch: 1.5707963705062866
       Target Frame: <Fixed Frame>
-      Yaw: 3.2150044441223145
+      Yaw: 3.1415927410125732
     Saved: ~
 Window Geometry:
   Displays:

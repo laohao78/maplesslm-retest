@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """带进度条的回放器：像看视频一样反复看同一个包。
 
-用法（先起可视化节点）:
+顶部那条结论（`/traffic_light_visualizer/binding_status`）就是功能①的播报。
+
+用法（在可视化包里，先起节点的话用同目录的 run_visualizer_player.sh 更省事）:
     source /opt/ros/noetic/setup.bash
     source ~/th_workspace/projects/visualizer_ws/devel/setup.bash
-    python3 scripts/bag_player_gui.py <包>
+    python3 projects/visualizer_ws/src/mapless_scene_visualizer/scripts/bag_player_gui.py <包>
 
     # 只发需要的四路（默认就是这四路），想发全包加 --all
-    python3 scripts/bag_player_gui.py <包> --topics /maplesslm/scene_navi_map \\
+    ... /bag_player_gui.py <包> --topics /maplesslm/scene_navi_map \\
         /perception/nv_cameras/road_geometry /ehr/ldmap/centerline
 
 界面：

@@ -2,9 +2,9 @@
 # 启动「可视化 + 带进度条的回放器」，方便反复看同一个包
 #
 # 用法:
-#   bash run_visualizer_player.sh                 # 默认包
-#   bash run_visualizer_player.sh <包>            # 指定包
-#   bash run_visualizer_player.sh <包> --all      # 播包里所有话题（默认只播四路）
+#   bash projects/visualizer_ws/src/mapless_scene_visualizer/scripts/run_visualizer_player.sh                 # 默认包
+#   bash projects/visualizer_ws/src/mapless_scene_visualizer/scripts/run_visualizer_player.sh <包>            # 指定包
+#   bash projects/visualizer_ws/src/mapless_scene_visualizer/scripts/run_visualizer_player.sh <包> --all      # 播包里所有话题（默认只播四路）
 #
 # 界面快捷键：
 #   空格 播放/暂停 · ←/→ 步进 0.1 s · Home/End 首尾 · +/- 调速
@@ -45,12 +45,12 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 echo "[player] 启动可视化节点 + RViz ..."
-roslaunch scene_traffic_light_visualizer visualize.launch play_bag:=false rviz:=false \
+roslaunch mapless_scene_visualizer visualize.launch play_bag:=false rviz:=false \
   >/tmp/visualizer_player_node.log 2>&1 &
 NODE_PID=$!
 sleep 8
 
-rviz -d "$WS/src/scene_traffic_light_visualizer/rviz/traffic_lights.rviz" \
+rviz -d "$WS/src/mapless_scene_visualizer/rviz/visualize.rviz" \
   >/tmp/visualizer_player_rviz.log 2>&1 &
 RVIZ_PID=$!
 sleep 3

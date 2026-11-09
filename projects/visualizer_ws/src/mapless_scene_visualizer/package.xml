@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <package format="2">
-  <name>scene_traffic_light_visualizer</name>
+  <name>mapless_scene_visualizer</name>
   <version>0.1.0</version>
   <description>RViz visualization for traffic lights in scene_navimap/SceneNaviMap.</description>
   <maintainer email="djk@example.com">djk</maintainer>

@@ -35,7 +35,7 @@ th_workspace/
 |---|---|
 | [docs/](docs) | 全部文档，按主题分六类（01–06），见下表；截图在 [docs/figures/](docs/figures) |
 | [scripts/](scripts) | 全部脚本，见下表 |
-| [projects/](projects) | `visualizer_ws/`（可视化工作区）、`bags/`（转换后的 ROS 包）、`noa3_centerline_gap-2026-10-30/`、`smoke_test-tunnel_toolkit-2026-10-29/`、`我的改动.md`（对副本做过什么） |
+| [projects/](projects) | 代码、数据、产出物：`visualizer_ws/`（可视化 catkin 工作区）、`bags/`（转换后的 ROS 包，不入库）、`binding_reports/`、`我的改动.md`（对副本做过什么）。逐个目录干什么见 [projects/README.md](projects/README.md) |
 | [refs/](refs) | [段钧珂交接/](refs/段钧珂交接)、[行车融合定位学习资料/](refs/行车融合定位学习资料)、[SenseautoViewer/](refs/SenseautoViewer-ubuntu2004-0.47.1-20251121)、[原始资料/](refs/原始资料) —— **只读基线，不修改** |
 | `.build/` | Pangolin v0.6 源码与安装产物（用户目录，不污染系统） |
 
@@ -121,35 +121,38 @@ th_workspace/
 
 ### 脚本（scripts/）
 
+复测相关脚本（装新版 → 冒烟 → 出 `-fix` 包 → 判读）集中在
+[scripts/retest/](scripts/retest/)，文件索引和流程见其 [README](scripts/retest/README.md)。
+
 **跑模块 / 转包 / 看数据**
 
 | 脚本 | 作用 |
 |---|---|
-| [update_maplesslm.sh](scripts/update_maplesslm.sh) | 用 pkm 安装新版 maplesslm 到 `/opt/senseauto_active/`，需 sudo |
-| [run_new_maplesslm_test.sh](scripts/run_new_maplesslm_test.sh) | 回放 bag 并启动 maplesslm。用法：`bash run_new_maplesslm_test.sh <bag> [运行秒数]`，车辆号用 `VEHICLE_ID=A02-006` 覆盖 |
-| [verify_maplesslm_outputs.sh](scripts/verify_maplesslm_outputs.sh) | 边跑边录制输出话题，跑完打印各通道条数 |
-| [check_maplesslm_outputs.sh](scripts/check_maplesslm_outputs.sh) | 运行期间检查输出话题是否有数据 |
-| [make_fix_bag.sh](scripts/make_fix_bag.sh) | 用新版 maplesslm 重算一个包，产出"同输入、新输出"的 `-fix` 包 |
-| [add_a02006_scheme.sh](scripts/add_a02006_scheme.sh) | 给 `vehicle_list.yaml` 补 `A02-006: GAC_A02` 映射，需 sudo |
+| [update_maplesslm.sh](scripts/retest/install/update_maplesslm.sh) | 用 pkm 安装新版 maplesslm 到 `/opt/senseauto_active/`，需 sudo |
+| [run_new_maplesslm_test.sh](scripts/retest/install/run_new_maplesslm_test.sh) | 回放 bag 并启动 maplesslm。用法：`bash run_new_maplesslm_test.sh <bag> [运行秒数]`，车辆号用 `VEHICLE_ID=A02-006` 覆盖 |
+| [verify_maplesslm_outputs.sh](scripts/retest/install/verify_maplesslm_outputs.sh) | 边跑边录制输出话题，跑完打印各通道条数 |
+| [check_maplesslm_outputs.sh](scripts/retest/install/check_maplesslm_outputs.sh) | 运行期间检查输出话题是否有数据 |
+| [make_fix_bag.sh](scripts/retest/make_fix_bag.sh) | 用新版 maplesslm 重算一个包，产出"同输入、新输出"的 `-fix` 包 |
+| [add_a02006_scheme.sh](scripts/retest/install/add_a02006_scheme.sh) | 给 `vehicle_list.yaml` 补 `A02-006: GAC_A02` 映射，需 sudo |
 | [rscl2ros.sh](scripts/rscl2ros.sh) | rsclbag → ROS bag 转换（封装 `msg_transform`，自动处理 6 个环境坑） |
-| [run_visualizer.sh](scripts/run_visualizer.sh) | 起 RViz 看 `scene_navi_map`（自动 roscore + 回放 + 节点） |
-| [run_visualizer_player.sh](scripts/run_visualizer_player.sh) | 一键起"可视化节点 + RViz + 带进度条回放器" |
+| [run_visualizer.sh](projects/visualizer_ws/src/mapless_scene_visualizer/scripts/run_visualizer.sh) | 起 RViz 看 `scene_navi_map`（自动 roscore + 回放 + 节点） |
+| [run_visualizer_player.sh](projects/visualizer_ws/src/mapless_scene_visualizer/scripts/run_visualizer_player.sh) | 一键起"可视化节点 + RViz + 带进度条回放器" |
 
 **分析 / 对比**
 
 | 脚本 | 作用 |
 |---|---|
-| [bag_player_gui.py](scripts/bag_player_gui.py) | 带进度条的回放器：暂停/步进/调速/循环，显示包内时间与北京时间 |
-| [extract_lane_context.py](scripts/extract_lane_context.py) | 直接从 rsclbag 流式抽逐帧"自车上下文"表（不吃 ROS） |
-| [compare_retest.py](scripts/compare_retest.py) | 对比旧输出与新 fix 包的自车上下文，判定"这次重跑能不能用" |
+| [bag_player_gui.py](projects/visualizer_ws/src/mapless_scene_visualizer/scripts/bag_player_gui.py) | 带进度条的回放器：暂停/步进/调速/循环，显示包内时间与北京时间 |
+| [extract_lane_context.py](scripts/retest/extract_lane_context.py) | 直接从 rsclbag 流式抽逐帧"自车上下文"表（不吃 ROS） |
+| [compare_retest.py](scripts/retest/compare_retest.py) | 对比旧输出与新 fix 包的自车上下文，判定"这次重跑能不能用" |
 | [analyze_laneline_jumps.py](scripts/analyze_laneline_jumps.py) | 分析车道线帧间跳动、是否横穿自车轨迹 |
 | [compare_centerlines.py](scripts/compare_centerlines.py) | 三路中心线（maplessLM / 感知 / LDMap）横向偏差对比 |
-| [compare_maps.py](scripts/compare_maps.py) | 对比两个包的地图几何 |
-| [compare_odom.py](scripts/compare_odom.py) | 对比两个包的定位结果 |
-| [compare_bag_channels.py](scripts/compare_bag_channels.py) | 对比两个 rsclbag 的通道清单与各通道条数 |
+| [compare_maps.py](scripts/retest/compare_maps.py) | 对比两个包的地图几何 |
+| [compare_odom.py](scripts/retest/compare_odom.py) | 对比两个包的定位结果 |
+| [compare_bag_channels.py](scripts/retest/compare_bag_channels.py) | 对比两个 rsclbag 的通道清单与各通道条数 |
 | [map_census.py](scripts/map_census.py) | 对 `scene_navi_map` 做普查，可单包也可两包对比 |
-| [binding_report.py](scripts/binding_report.py) | 喂 rsclbag 出「绑定状态报告」：概况 + 状态时间线 + 翻转点，附逐帧 CSV 和状态图（只复述 mapless 输出，不判对错） |
-| [binding_report_chart.py](scripts/binding_report_chart.py) | 把逐帧 CSV 画成一张图：状态占比、状态时间线、地图里有无可绑要素；`binding_report.py --png` 会自动调它 |
+| [binding_report.py](projects/visualizer_ws/src/mapless_scene_visualizer/scripts/binding_report.py) | 喂 rsclbag 出「绑定状态报告」：概况 + 状态时间线 + 翻转点，附逐帧 CSV 和状态图（只复述 mapless 输出，不判对错） |
+| [binding_report_chart.py](projects/visualizer_ws/src/mapless_scene_visualizer/scripts/binding_report_chart.py) | 把逐帧 CSV 画成一张图：状态占比、状态时间线、地图里有无可绑要素；`binding_report.py --png` 会自动调它 |
 | [merge_rsclbags.py](scripts/merge_rsclbags.py) | 用 `libad_bag_c` 直接归并两个 rsclbag（绕开 `rsclbag filter` 多输入丢帧） |
 | [visualize_localization_sources.py](scripts/visualize_localization_sources.py) | 读 901 遥测 CSV，出定位源轨迹、作用时段时间线与偏差/时延证据三张图 |
 
@@ -175,14 +178,14 @@ cd /home/dfyx/th_workspace && git status && git log --oneline
 
 ```bash
 # 1. 跑模块（默认 A02-006，跑完整 bag）
-bash /home/dfyx/th_workspace/scripts/run_new_maplesslm_test.sh \
+bash /home/dfyx/th_workspace/scripts/retest/install/run_new_maplesslm_test.sh \
   "/home/dfyx/下载/00004-car001.006.20261026173558_1793007358894233344.rsclbag"
 
 # 2. 只跑 60 秒
-bash /home/dfyx/th_workspace/scripts/run_new_maplesslm_test.sh "" 60
+bash /home/dfyx/th_workspace/scripts/retest/install/run_new_maplesslm_test.sh "" 60
 
 # 3. 换车辆标定
-VEHICLE_ID=A02-612 bash /home/dfyx/th_workspace/scripts/run_new_maplesslm_test.sh "" 60
+VEHICLE_ID=A02-612 bash /home/dfyx/th_workspace/scripts/retest/install/run_new_maplesslm_test.sh "" 60
 ```
 
 脚本内部已处理两个关键点：

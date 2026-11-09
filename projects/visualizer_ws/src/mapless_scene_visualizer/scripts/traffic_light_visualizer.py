@@ -235,6 +235,6 @@ class TrafficLightVisualizer:
 
 
 if __name__ == "__main__":
-    rospy.init_node("scene_traffic_light_visualizer")
+    rospy.init_node("mapless_scene_visualizer")
     TrafficLightVisualizer()
     rospy.spin()

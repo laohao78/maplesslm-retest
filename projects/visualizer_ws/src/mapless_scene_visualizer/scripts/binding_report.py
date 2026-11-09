@@ -381,7 +381,7 @@ def main():
         w("状态变化一共 %d 次。想核实某一刻，把回放器拖到这个时间：" % len(flips))
         w("")
         w("```bash")
-        w("bash scripts/run_visualizer_player.sh <该包转成的 ROS bag> --start <秒>")
+        w("bash projects/visualizer_ws/src/mapless_scene_visualizer/scripts/run_visualizer_player.sh <该包转成的 ROS bag> --start <秒>")
         w("```")
         w("")
         w("| 时刻 (s) | 变化 | 这一段持续 (s) | 自车车道 | 灯 | 停止线 |")

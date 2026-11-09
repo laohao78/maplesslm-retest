@@ -38,7 +38,7 @@ axes_length: 4.0
 # Foxglove Desktop 与 ROS 在同一台机器时直接使用 file://，避免 package:// 解析失败。
 # 不要改成 Audi_R8_fixed/complete，它们会造成 RViz/OGRE 渲染卡顿。
 show_ego_vehicle: true
-ego_vehicle_mesh: "file:///home/dfyx/th_workspace/projects/visualizer_ws/src/scene_traffic_light_visualizer/dae/models/car1.dae"
+ego_vehicle_mesh: "file:///home/dfyx/th_workspace/projects/visualizer_ws/src/mapless_scene_visualizer/dae/models/car1.dae"
 ego_vehicle_mesh_scale: 0.7
 ego_vehicle_mesh_z: 0.0
 # 车辆 Marker 持续发布频率；设为 0 可恢复为仅启动时发布一次。
@@ -58,3 +58,19 @@ ego_vehicle_color_a: 1.00
 
 # 交通标志牌图案相对底板正面的距离，防止文字或图案被底板遮挡。
 traffic_sign_symbol_gap: 0.24
+
+# ---------------------------------------------------------------- 功能② 中心线横向差
+# 同一份 yaml 会加载给 C++ 节点和 feature2_centerline_offsets.py，所以上面的
+# frame_id / input_topic / perception_topic / ldmap_centerline_topic 两个节点共用。
+# 口径：x=0 处对每条折线做 y 线性插值再相减，不是最近点距离。
+# 下面的键只会被 feature2_centerline_offsets.py 读，都落在它自己的私有命名空间
+# /centerline_offsets/ 下，所以用短名；新功能往这一段后面追加自己的键。
+publish_hz: 10.0
+# 画「计算窗口那一段 + x=0 横断面 + 三个 y 的刻线」。关掉就只留读数。
+show_ego_lane_lines: true
+show_text: true
+# 读数放在自车右前方、路面外侧，避开中心线和左上角的 C++ 面板；
+# RViz 3D 文字只支持 ASCII。记住 yaw=π 时屏幕右边是 −y。
+text_x: 20.0
+text_y: -12.0
+text_size: 1.0
