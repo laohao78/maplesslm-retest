@@ -34,6 +34,27 @@ DAG="/opt/senseauto_active/senseauto-maplesslm/dag/rscl_maplesslm_nop_sdmap.dag"
 PANGOLIN_LIB="/home/dfyx/th_workspace/.build/pangolin-install/lib"
 mkdir -p "$LOG_DIR"
 
+# 录制/合成的中间文件一律先写在根盘（NVMe），成品最后再移回目标目录。
+# 目标目录现在在 /mnt/data（sda，机械盘）：整场写 1.4 GB 包会让内核脏页回写
+# 卡住写线程，同进程 100 Hz 的定位预测线程被拖死，odom 中途掉到 10~20 Hz
+# （2026-11-11 实测：同一条命令、同一个 072 包，写 sda 是 57~75 Hz，写根盘是 100 Hz）。
+# STAGE_DIR= 置空可关闭暂存（退回直写目标目录）。
+STAGE_DIR="${STAGE_DIR-/tmp/maplesslm_stage}"
+FINAL_OUT="$OUT"
+STAGED=0
+if [ -n "$STAGE_DIR" ] && \
+   [ "$(df --output=source "$(dirname "$OUT")" 2>/dev/null | tail -1)" != "$(df --output=source /tmp 2>/dev/null | tail -1)" ]; then
+  mkdir -p "$STAGE_DIR"
+  WORK_DIR="$(mktemp -d "$STAGE_DIR/$(basename "$OUT").XXXXXX")"
+  OUT="$WORK_DIR/$(basename "$OUT")"
+  STAGED=1
+fi
+# 模块 stdout 单独写到根盘（NVMe）。包一般写在 /mnt/data（HDD），
+# 日志和包同盘会让 recorder 和模块线程互相拖慢（见上面 LOG_level 的注释）。
+MB_LOG_DIR="${MAINBOARD_LOG_DIR:-/tmp/maplesslm_run_logs}"
+mkdir -p "$MB_LOG_DIR"
+MB_LOG="$MB_LOG_DIR/fix_mainboard.log"
+
 # 车参兜底用 default（GAC_A02，GNSS→车体带 ~90° 旋转），和大多数车一致。
 # 不要兜底成 A02-006：它是单位阵，只适合 A02-006 自己，套到别的车上输出会整体偏 90°。
 DEFAULT_VID=default
@@ -78,7 +99,9 @@ fi
 
 rm -f "${OUT}"* 2>/dev/null
 
-export LOG_level=warning
+# 框架只认 warn / error，不认 warning（2026-11-11 实测：warning 会回退到 info，
+# 整场刷 950 万行 / 1.4 GB 日志，和录制包抢同一块盘，odom 后半段掉到 ~20 Hz）。
+export LOG_level=warn
 export LOG_tostderr=1
 export launcher_rec_pause=false
 export launcher_sensor_scheme=GAC_A02
@@ -114,12 +137,13 @@ cleanup() {
 trap cleanup EXIT
 
 echo "原包: $BAG"
-echo "输出: $OUT"
+echo "输出: ${FINAL_OUT}.rsclbag"
+[ "$STAGED" = 1 ] && echo "临时目录: $WORK_DIR（根盘，跑完自动移回）"
 echo
 
 # 1. 先起模块（此时无数据，它会空转等待）
 echo "[1/5] 启动模块..."
-mainboard -d "$DAG" -p maplesslm_wrapper >"$LOG_DIR/fix_mainboard.log" 2>&1 &
+mainboard -d "$DAG" -p maplesslm_wrapper >"$MB_LOG" 2>&1 &
 MB_PID=$!
 sleep 8
 
@@ -179,17 +203,39 @@ for _ in $(seq 1 $(( ${WAIT_SEC%.*} + 60 ))); do
 done
 sleep 5
 
+# 模块正常情况下要活到收尾才被 kill。回放还没结束时它就没了 = 崩了，
+# 这种情况一定要把日志留下（默认日志在 /tmp，重启就没了）。
+if kill -0 "$MB_PID" 2>/dev/null; then
+  if [ "${KEEP_MAINBOARD_LOG:-0}" = "1" ]; then
+    cp "$MB_LOG" "$LOG_DIR/fix_mainboard.log"
+  fi
+else
+  echo "警告: 模块在回放结束前退出（疑似崩溃），日志已保存到 $LOG_DIR/fix_mainboard.log"
+  cp "$MB_LOG" "$LOG_DIR/fix_mainboard.log"
+fi
+
 # 5. 收尾
 echo "[5/5] 收尾..."
 kill -INT "$REC_PID" >/dev/null 2>&1 || true
-sleep 3
+# 录制包 1 GB 上下，封口（写完 buffer、写索引、.active → .rsclbag 改名）可能要十几秒。
+# 以前固定 sleep 3 就 kill -9，偶尔会把封口打断，只剩 .active、没有成品
+# （2026-11-11 的 00322 就踩到）。等进程自己退出，最多 30 s，再兜底 kill -9。
+for _ in $(seq 1 30); do
+  kill -0 "$REC_PID" 2>/dev/null || break
+  sleep 1
+done
 kill -9 "$REC_PID" "$PLAY_PID" "$MB_PID" >/dev/null 2>&1 || true
 wait 2>/dev/null || true
 sleep 1
 
 RAW_FILE="$(ls "${OUT}_raw".*.rsclbag 2>/dev/null | head -1)"
 if [ -z "$RAW_FILE" ]; then
-  echo "ERROR: 没有产出录制包"
+  ACT="$(ls "${OUT}_raw".*.rsclbag.active 2>/dev/null | head -1)"
+  echo "ERROR: 没有产出录制包${ACT:+（残留未封口文件: $ACT）}"
+  if [ -n "$ACT" ]; then
+    echo "       recorder 封口被打断，通常是 /tmp/logs 写不进去（root:root）导致；"
+    echo "       sudo chmod 777 /tmp/logs 后重跑即可。"
+  fi
   exit 2
 fi
 
@@ -254,5 +300,18 @@ for ch in /maplesslm/scene_navi_map /maplesslm/scene_navi_map_online /localizati
   printf "%-34s fix  %s\n" "$ch" "${n:-（无此通道）}"
 done
 rm -f "$LOG_DIR/hz_orig.txt" "$LOG_DIR/hz_fix.txt"
+
+# 暂存模式下把成品移回目标目录（模块和录制都已退出，这一步不影响结果）。
+if [ "$STAGED" = 1 ]; then
+  echo
+  echo "=== 移回目标目录 ==="
+  if mv -f "$FIX_FILE" "${FINAL_OUT}.rsclbag"; then
+    rmdir "$WORK_DIR" 2>/dev/null || echo "注意: 临时目录没清干净，剩余文件在 $WORK_DIR"
+    echo "已生成: ${FINAL_OUT}.rsclbag"
+  else
+    echo "ERROR: 移回 $FINAL_OUT 失败，成品仍在: $FIX_FILE"
+    exit 2
+  fi
+fi
 
 exit "$CMP_RC"
