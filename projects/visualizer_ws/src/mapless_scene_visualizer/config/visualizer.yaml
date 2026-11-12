@@ -62,10 +62,21 @@ traffic_sign_symbol_gap: 0.24
 # ---------------------------------------------------------------- 功能② 中心线横向差
 # 同一份 yaml 会加载给 C++ 节点和 feature2_centerline_offsets.py，所以上面的
 # frame_id / input_topic / perception_topic / ldmap_centerline_topic 两个节点共用。
-# 口径：x=0 处对每条折线做 y 线性插值再相减，不是最近点距离。
+# 口径：在 x∈[-window_m, window_m] 上每 2 m 插值相减，报平均 |Δy| 和最大 |Δy|，
+# 不是最近点距离，也不是只看 x=0 一个断面（单点受插值噪声和车头抖动影响太大）。
 # 下面的键只会被 feature2_centerline_offsets.py 读，都落在它自己的私有命名空间
 # /centerline_offsets/ 下，所以用短名；新功能往这一段后面追加自己的键。
 publish_hz: 10.0
+# 计算窗口半长（m）：配线、取平均、画「计算用到的那一段」都用它。
+# 调小更贴近车头当下的位置，调大更看整段走向。
+window_m: 10.0
+# "三条线基本重合"的阈值（m）：三组两两平均差（mapless-感知 / mapless-LD / 感知-LD）
+# 都 ≤ 这个值时结论变绿（code=G）。
+agree_m: 0.30
+# "差得较多"的阈值（m）：三组两两平均差里最大的那个超过它就标红（code=R），
+# 结论点名是哪两路差多远；0.30 < x < 0.50 之间只报"更接近谁"。
+# 阈值之间没有隐含关系，两个都可以单独调；红/绿都只做比较，不判对错。
+diverge_m: 0.50
 # 画「计算窗口那一段 + x=0 横断面 + 三个 y 的刻线」。关掉就只留读数。
 show_ego_lane_lines: true
 show_text: true

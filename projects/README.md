@@ -18,7 +18,7 @@
 
 | 目录 / 文件 | 大小 | 入 git | 是什么 |
 |---|---|---|---|
-| [`visualizer_ws/`](visualizer_ws/) | 源码级 | 是（`build/`、`devel/`、`dae/` 除外） | ROS Noetic catkin 工作区：消息包 + 红绿灯/中心线 RViz 可视化包。见 [它的 README](visualizer_ws/README.md) |
+| [`visualizer_ws/`](visualizer_ws/) | 源码级 | 是（`build/`、`devel/`、`dae/` 除外） | ROS Noetic catkin 工作区：消息包 + 红绿灯/中心线 RViz 可视化包。见 [包 README](visualizer_ws/src/mapless_scene_visualizer/README.md) |
 | [`bags/`](bags/) | ~15 G | **否** | 转好的 ROS 包 + 原始 rsclbag。换机器要重新放，见下表 |
 | [`localization_data/`](localization_data/) | 52 M | **否** | 车号 901 的定位源遥测 CSV（1 Hz，2026-11-06），是定位源可视化报告的唯一数据源 |
 | [`binding_reports/`](binding_reports/) | 小 | 是 | 逐包绑定状态报告（00356 / 00421 等）：只复述 mapless 输出了什么，不判对错 |
@@ -43,7 +43,7 @@
 
 ## 找东西
 
-- 想跑起来看效果 → 先看 [`visualizer_ws/README.md`](visualizer_ws/README.md)，再进包的 README；
+- 想跑起来看效果 → 看 [`mapless_scene_visualizer/README.md`](visualizer_ws/src/mapless_scene_visualizer/README.md)；
 - 想知道某个结论怎么来的 → `docs/`，按主题分目录，不按天；
 - 想知道比交接原件改了什么 → [`我的改动.md`](我的改动.md)；
 - 别人的原始交接材料（只读、不入库）→ `../refs/`。

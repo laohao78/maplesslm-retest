@@ -79,16 +79,30 @@ def lonlat_to_ego(points_lonlat, lat0, lon0, yaw):
 
 
 def replan(pts, yaw_src, pos_src, yaw_ref, pos_ref):
-    """自车系(src 时刻) -> 自车系(ref 时刻)，纯刚体，pos 是 (E, N)"""
+    """自车系(src 时刻) -> 自车系(ref 时刻)，纯刚体，pos 是 (E, N)。
+
+    旋转约定必须与 `lonlat_to_ego` 一致（yaw 从正北顺时针，x 前 / y 左）：
+        ego→ENU:  dE = sin(yaw)·x − cos(yaw)·y,  dN = cos(yaw)·x + sin(yaw)·y
+        ENU→ego:  x = sin(yaw)·dE + cos(yaw)·dN,  y = −cos(yaw)·dE + sin(yaw)·dN
+    2026-11-11 修：原来按标准数学转角写（cos/−sin），和 `lonlat_to_ego` 差了
+    90°−yaw，yaw≈90° 时能把 1 m 的前向点搬到 9 m 外。此前没有调用方，所以没暴露。
+    """
     if len(pts) == 0:
         return pts
-    c, s = math.sin(yaw_src), math.cos(yaw_src)
-    E = c * pts[:, 0] - s * pts[:, 1] + pos_src[0]
-    N = s * pts[:, 0] + c * pts[:, 1] + pos_src[1]
+    s, c = math.sin(yaw_src), math.cos(yaw_src)
+    E = s * pts[:, 0] - c * pts[:, 1] + pos_src[0]
+    N = c * pts[:, 0] + s * pts[:, 1] + pos_src[1]
     dE = E - pos_ref[0]
     dN = N - pos_ref[1]
-    cr, sr = math.sin(yaw_ref), math.cos(yaw_ref)
-    return np.stack([cr * dE + sr * dN, -sr * dE + cr * dN], axis=-1)
+    sr, cr = math.sin(yaw_ref), math.cos(yaw_ref)
+    return np.stack([sr * dE + cr * dN, -cr * dE + sr * dN], axis=-1)
+
+
+def enu_of(lat, lon, lat0, lon0):
+    """经纬度 → 局部 (E, N)，与 `lonlat_to_ego` 用同一套平面近似。"""
+    dE = (lon - lon0) * math.cos(math.radians(lat0)) * 111320.0
+    dN = (lat - lat0) * 110540.0
+    return (dE, dN)
 
 
 # ---------------------------------------------------------------- 车道
@@ -155,6 +169,44 @@ def point_at_x(points, x=0.0):
     if p[:, 0].min() > x or p[:, 0].max() < x:
         return None
     return float(np.interp(x, p[:, 0], p[:, 1]))
+
+
+def window_diffs(lane_xy, other_xy, half=10.0, step=2.0):
+    """两条中心线在 x∈[-half, half] 上每 step 米插值相减 → (xs, Δ)。
+
+    Δ = 本车道 y − 对方 y，正数表示本车道在左。重叠不足 2 m 返回 None。
+    连续性问题（②-C）要用逐站 Δ 来分解"整体平移"和"形状变化"，所以单独留一个
+    返回原始序列的版本；`window_delta` 只是它的聚合。
+    """
+    if lane_xy is None or other_xy is None or len(lane_xy) < 2 or len(other_xy) < 2:
+        return None
+    a = lane_xy[np.argsort(lane_xy[:, 0])]
+    b = other_xy[np.argsort(other_xy[:, 0])]
+    lo = max(-half, float(a[:, 0].min()), float(b[:, 0].min()))
+    hi = min(half, float(a[:, 0].max()), float(b[:, 0].max()))
+    if hi - lo < 2.0:
+        return None
+    xs = np.arange(lo, hi + 1e-9, step)
+    if xs.size < 2:
+        xs = np.array([lo, hi])
+    return xs, np.interp(xs, a[:, 0], a[:, 1]) - np.interp(xs, b[:, 0], b[:, 1])
+
+
+def window_delta(lane_xy, other_xy, half=10.0, step=2.0):
+    """两条中心线在 x∈[-half, half] 上逐站插值相减（功能② 的口径）。
+
+    Δ = 本车道 y − 对方 y，正数表示本车道在左。
+    返回 (平均Δ, 平均|Δ|, 最大|Δ|, 站数)；两条线在窗口里重叠不足 2 m 返回 None。
+
+    2026-11-10 改口径：原来只比 x=0 一个断面，插值噪声和车头抖动都会直接进读数；
+    功能② 要回答的是"整段贴谁"，所以取窗口内各站点的平均，同时把最大差一起报出来。
+    """
+    r = window_diffs(lane_xy, other_xy, half, step)
+    if r is None:
+        return None
+    xs, d = r
+    return (float(np.mean(d)), float(np.mean(np.abs(d))), float(np.max(np.abs(d))),
+            int(xs.size))
 
 
 def group_by_lane(xy, ids):

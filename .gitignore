@@ -32,6 +32,9 @@ projects/visualizer_ws/src/mapless_scene_visualizer/dae/
 __pycache__/
 *.py[cod]
 
+# Claude Code 本机个人配置（权限白名单），不入库
+.claude/settings.local.json
+
 # 原始表格中体量过大的一份（187 MB，团队给的输入，不进库以免仓库膨胀）
 refs/原始资料/M18-3先导车测试一元问题管理表.xlsx
 

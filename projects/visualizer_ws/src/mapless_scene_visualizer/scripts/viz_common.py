@@ -23,13 +23,16 @@ from visualization_msgs.msg import Marker, MarkerArray
 # 几何口径只在 centerline_geom 里实现一份，这里原样转出，避免上层改两次。
 from centerline_geom import (  # noqa: F401  (re-export)
     ego_lane_y, gcj2wgs, group_by_lane, lane_arrays, lonlat_to_ego, pair_perception,
-    point_at_x, replan, wgs2gcj)
+    point_at_x, replan, wgs2gcj, window_delta)
 
 # 三路来源统一配色，和 C++ 节点、rviz 分组保持一致
 COLOR_MAPLESS = (0.10, 0.85, 0.30)
 COLOR_PERCEPTION = (1.00, 0.55, 0.05)
 COLOR_LDMAP = (0.00, 0.85, 1.00)
 COLOR_TEXT = (1.00, 1.00, 1.00)
+# 三路基本重合时读数/结论用绿色，差得较多时用红色（功能②）
+COLOR_AGREE = (0.15, 1.00, 0.35)
+COLOR_DIVERGE = (1.00, 0.25, 0.20)
 
 
 # ---------------------------------------------------------------- 点云
@@ -127,7 +130,8 @@ def make_delete_marker(ns, mid, frame_id, stamp):
     return m
 
 
-def make_text_marker(text, xy, frame_id, stamp, size=1.3, ns='text', mid=0, z=0.5):
+def make_text_marker(text, xy, frame_id, stamp, size=1.3, ns='text', mid=0, z=0.5,
+                     color=None):
     m = Marker()
     m.header.frame_id = frame_id
     m.header.stamp = stamp
@@ -138,7 +142,8 @@ def make_text_marker(text, xy, frame_id, stamp, size=1.3, ns='text', mid=0, z=0.
     m.pose.position.x, m.pose.position.y, m.pose.position.z = float(xy[0]), float(xy[1]), z
     m.pose.orientation.w = 1.0
     m.scale.z = size
-    m.color.r, m.color.g, m.color.b, m.color.a = COLOR_TEXT + (1.0,)
+    rgb = COLOR_TEXT if color is None else color
+    m.color.r, m.color.g, m.color.b, m.color.a = tuple(rgb) + (1.0,)
     m.text = text
     return m
 
@@ -167,9 +172,10 @@ class TopicCache(object):
         self.msg = None
 
     def put(self, msg, stamp):
-        if self.stamp is None or stamp >= self.stamp:
-            self.stamp = stamp
-            self.msg = msg
+        # 只留最近收到的一条，**不按时间戳大小过滤**：回放器回拉时 /clock 会倒退，
+        # 按 stamp 比较会把新收到的旧帧丢掉，读数就冻在上一次的位置（功能② 踩过）。
+        self.stamp = stamp
+        self.msg = msg
 
     def ok(self):
         return self.msg is not None

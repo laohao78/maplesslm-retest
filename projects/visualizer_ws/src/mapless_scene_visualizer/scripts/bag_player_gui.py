@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """带进度条的回放器：像看视频一样反复看同一个包。
 
-顶部那条结论（`/traffic_light_visualizer/binding_status`）就是功能①的播报。
+顶部两行结论分别来自两个功能节点：
+    ① `/traffic_light_visualizer/binding_status`  绑定结论（车道/灯/停止线/nodeID）
+    ② `/centerline_offsets/status`               中线偏差（更接近感知还是 LD）
+两路都走 `code|中文1|中文2|ASCII` 同一套格式，中文只在这里显示（RViz 的 OGRE 字体没有中文）。
 
 用法（在可视化包里，先起节点的话用同目录的 run_visualizer_player.sh 更省事）:
     source /opt/ros/noetic/setup.bash
@@ -69,7 +72,8 @@ class Player(QWidget):
         self.pos0 = start           # 本次播放的包内起点
         self.stop_at = None         # 暂停模式下播到这里就停（秒）
         self._ros_ready = False
-        self._binding = ""          # 最近一条绑定结论（"R|中文|ASCII"）
+        self._binding = ""          # 最近一条绑定结论（"R|中文1|中文2|ASCII"）
+        self._centerline = ""       # 最近一条中线偏差结论（"P|中文1|中文2|ASCII"）
         self.duration = self._duration()
         self.start_stamp = self._start_stamp()
 
@@ -134,6 +138,19 @@ class Player(QWidget):
         self.bind_detail.setMinimumHeight(22)
         v.addWidget(self.bind_detail)
 
+        # 功能② 的结论：中线到底贴感知还是贴 LD。字号比 ① 小一档，
+        # 两行结论同时在场时先读 ① 再看 ②。
+        self.cl_label = QLabel()
+        self.cl_label.setTextFormat(Qt.RichText)
+        self.cl_label.setStyleSheet(
+            "font-size: 21px; font-weight: bold; color: #9aa0a6;")
+        self.cl_label.setMinimumHeight(30)
+        v.addWidget(self.cl_label)
+        self.cl_detail = QLabel()
+        self.cl_detail.setStyleSheet("font-size: 15px; color: #000000;")
+        self.cl_detail.setMinimumHeight(22)
+        v.addWidget(self.cl_detail)
+
         self.time_label = QLabel()
         self.time_label.setStyleSheet("font-family: monospace; font-size: 16px;")
         v.addWidget(self.time_label)
@@ -176,7 +193,7 @@ class Player(QWidget):
         self.hint = QLabel("空格 播放/暂停 · ←/→ 0.1 s · Shift+←/→ 1 s · PgUp/PgDn 5 s · Home/End · ± 调速")
         self.hint.setStyleSheet("color: #888;")
         v.addWidget(self.hint)
-        self.resize(1000, 205)
+        self.resize(1000, 265)
         self._update_label()
 
     # ---------------- 播放控制 ----------------
@@ -227,8 +244,11 @@ class Player(QWidget):
         self._clock_pub = rospy.Publisher("/clock", Clock, queue_size=10)
         self._pubs = {}
         self._binding = ""
+        self._centerline = ""
         self._rospy.Subscriber("/traffic_light_visualizer/binding_status",
                                String, self._on_binding, queue_size=1)
+        self._rospy.Subscriber("/centerline_offsets/status",
+                               String, self._on_centerline, queue_size=1)
         self._ros_ready = True
 
     @staticmethod
@@ -301,6 +321,9 @@ class Player(QWidget):
         # ROS 回调在另一个线程，只存字符串，界面更新交给 _tick。
         self._binding = msg.data
 
+    def _on_centerline(self, msg):
+        self._centerline = msg.data
+
     def _update_binding(self):
         text = self._binding
         if not text:
@@ -326,6 +349,31 @@ class Player(QWidget):
             self.bind_label.setText(html)
         if line2 != self.bind_detail.text():
             self.bind_detail.setText(line2)
+
+    def _update_centerline(self):
+        text = self._centerline
+        if not text:
+            if self.cl_label.text():
+                self.cl_label.setText("")            # 节点没起/还没有 mapless 帧：不输出
+            if self.cl_detail.text():
+                self.cl_detail.setText("")
+            return
+        parts = text.split("|")
+        code = parts[0] if parts else "-"
+        line1 = parts[1] if len(parts) > 1 else ""
+        line2 = parts[2] if len(parts) > 2 else ""
+        # 颜色跟 RViz 里三路中心线的配色走：感知橙、LD 青；三线基本重合用绿、
+        # 差得较多用红（RViz 那行读数同色），等距/无法对比用灰。
+        colors = {"G": "#34c759", "R": "#ff3b30", "P": "#ff8c0d", "L": "#1ad9ff",
+                  "=": "#cfcfcf", "-": "#888888"}
+        self.cl_label.setStyleSheet(
+            "font-size: 21px; font-weight: bold; color: %s;"
+            % colors.get(code, "#888888"))
+        html = "<span style='color:#8a8f98;'>② 中线</span> " + escape(line1)
+        if html != self.cl_label.text():
+            self.cl_label.setText(html)
+        if line2 != self.cl_detail.text():
+            self.cl_detail.setText(line2)
 
     def _kill(self):
         """先 SIGINT 让 rosbag play 自己注销节点，超时才 SIGKILL。
@@ -431,6 +479,7 @@ class Player(QWidget):
             self.slider.setValue(int(self.pos * 1000))
             self.slider.blockSignals(False)
         self._update_binding()
+        self._update_centerline()
         self._update_label()
 
     def _update_label(self):
