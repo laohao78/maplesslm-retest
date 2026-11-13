@@ -117,12 +117,27 @@ def stamp(kind, m):
 
 
 def stream(bag, kind, topic):
-    """时间序列通道：(时间戳 ns, kind, 消息)，只发带时间戳的。"""
+    """时间序列通道：(时间戳 ns, kind, 消息)，只发带时间戳的。
+
+    同一个时间戳连续出现多次的（复测包尾部会把最后一帧重复吐上百条，t_ns 一模一样）
+    只发第一条：它们不含新信息，留着会把"帧数占比"和帧间残差带偏。
+    """
     f = STAMP[kind]
+    last = None
+    n_dup = 0
     for m in objects(bag, topic):
         t = f(m)
-        if t:
-            yield (int(t), kind, m)
+        if not t:
+            continue
+        t = int(t)
+        if t == last:
+            n_dup += 1
+            continue
+        last = t
+        yield (t, kind, m)
+    if n_dup:
+        print('  ⚠ %s 通道有 %d 条重复时间戳的消息（包尾重复吐出），已跳过'
+              % (topic, n_dup), file=sys.stderr)
 
 
 # ---------------------------------------------------------------- 数据结构解析
