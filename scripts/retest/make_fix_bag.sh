@@ -6,7 +6,10 @@
 #
 # 用法：
 #   bash make_fix_bag.sh <原包> [输出包] [回放秒数]
-#   输出包省略时 → 原包同目录下 <原包名去掉 .rsclbag>-fix.rsclbag
+#   输出包写名字即可，不要带 .rsclbag（带了也会被去掉；脚本收尾自己补）
+#   输出包省略时 → 原包同目录下 <原包名去掉 .rsclbag>-fix-<版本短号>.rsclbag
+#     版本短号取日期+构建号，如 0.261118.1526+83d834b.dirty → 261118.1526；
+#     换版本重跑同一包不会再互相覆盖，也不会把两版结果混在一起。
 #   回放秒数省略时 → 整个包放完
 #
 # 关键点：
@@ -21,6 +24,7 @@
 #                        mapless 少 12%~40%），**只能用于冒烟，不要用于正式复测**
 #   STAGE_DIR=            置空关闭根盘暂存（默认先写 /tmp 再移回目标目录）
 #   CAM_CACHE_DIR=        相机流缓存目录（默认 /tmp/maplesslm_cam_cache，置空关闭）
+#   ALLOW_OLD_VERSION=1   当前版本不是 ~/下载 里最新的安装包时仍然继续（默认直接停止）
 set -uo pipefail
 
 BAG="${1:-}"
@@ -35,16 +39,47 @@ if [ -z "$BAG" ] || [ ! -f "$BAG" ]; then
   echo "用法: bash $0 <原包> [输出包] [回放秒数]"
   exit 1
 fi
-if [ -z "$OUT" ]; then
-  OUT="$(dirname "$BAG")/$(basename "$BAG" .rsclbag)-fix"
-fi
-
 BAG_DIR="$(dirname "$BAG")"
-LOG_DIR="$BAG_DIR/maplesslm_run_logs"
+LOG_DIR="${MAPLESS_LOG_DIR:-$BAG_DIR/maplesslm_run_logs}"
 DAG="/opt/senseauto_active/senseauto-maplesslm/dag/rscl_maplesslm_nop_sdmap.dag"
 PANGOLIN_LIB="/home/dfyx/th_workspace/.build/pangolin-install/lib"
 mkdir -p "$LOG_DIR"
 T0=$SECONDS
+STARTED_AT="$(date -Iseconds)"
+
+# ── 版本闸门 ───────────────────────────────────────────────────
+# 复测最容易犯的错：装的是旧版，却当成新版在跑。开跑前先对一次：
+# 当前 active 版本必须等于 ~/下载 里最新的安装包（MAPLESS_DL_DIR 可改）。
+# 版本对不上直接停，避免又产出一批旧版结果；确认要用旧版时加 ALLOW_OLD_VERSION=1。
+VER_TOOL="$(dirname "$0")/mapless_version.sh"
+MAPLESS_VER="$(bash "$VER_TOOL" --short)"
+MAPLESS_DIR="$(readlink -f /opt/senseauto_active/senseauto-maplesslm 2>/dev/null)"
+VER_CHECK="$(bash "$VER_TOOL" --check 2>&1)"
+VER_RC=$?
+echo "$VER_CHECK"
+if [ "$VER_RC" -eq 2 ]; then
+  if [ "${ALLOW_OLD_VERSION:-0}" = "1" ]; then
+    echo "警告: ALLOW_OLD_VERSION=1，用旧版 $MAPLESS_VER 继续。"
+  else
+    echo "ERROR: 当前装的不是最新的 mapless，已停止（避免又出一批旧版结果）。"
+    echo "       安装新版: sudo bash scripts/retest/install/update_maplesslm.sh"
+    echo "       确认要用旧版: ALLOW_OLD_VERSION=1 bash $0 ..."
+    exit 3
+  fi
+fi
+
+# 版本短号进包名：0.261118.1526+83d834b.dirty → 261118.1526
+VER_TAG="${MAPLESS_VER#0.}"
+VER_TAG="${VER_TAG%%+*}"
+case "$VER_TAG" in ''|unknown) FIX_SUFFIX="-fix" ;; *) FIX_SUFFIX="-fix-$VER_TAG" ;; esac
+# 显式给了输出名时去掉 .rsclbag：rsclbag filter 的 output 位不收扩展名，
+# 收尾又统一补一次，不剥就会变成 xxx.rsclbag.rsclbag、最后找不到成品（2026-11-18 踩过）。
+if [ -n "$OUT" ]; then
+  OUT="${OUT%.rsclbag}"
+fi
+if [ -z "$OUT" ]; then
+  OUT="$BAG_DIR/$(basename "$BAG" .rsclbag)$FIX_SUFFIX"
+fi
 CAM_CACHE_DIR="${CAM_CACHE_DIR-/tmp/maplesslm_cam_cache}"
 
 # 录制/合成的中间文件一律先写在根盘（NVMe），成品最后再移回目标目录。
@@ -225,7 +260,10 @@ if kill -0 "$MB_PID" 2>/dev/null; then
     cp "$MB_LOG" "$LOG_DIR/fix_mainboard.log"
   fi
 else
-  echo "警告: 模块在回放结束前退出（疑似崩溃），日志已保存到 $LOG_DIR/fix_mainboard.log"
+  # 每次崩溃单独留一份，避免连着跑多个包时互相覆盖。
+  CRASH_LOG="$LOG_DIR/fix_mainboard_$(basename "$BAG" .rsclbag)_$(date +%Y%m%d_%H%M%S).log"
+  echo "警告: 模块在回放结束前退出（疑似崩溃），日志已保存到 $CRASH_LOG"
+  cp "$MB_LOG" "$CRASH_LOG"
   cp "$MB_LOG" "$LOG_DIR/fix_mainboard.log"
 fi
 
@@ -358,5 +396,22 @@ if [ "$STAGED" = 1 ]; then
     exit 2
   fi
 fi
+
+# ── 版本戳 ─────────────────────────────────────────────────────
+# 固定包旁边，扫描脚本和报告都以它为准，不靠记忆。
+PROV="${FINAL_OUT}.rsclbag.provenance.txt"
+{
+  echo "version=$MAPLESS_VER"
+  echo "version_tag=$VER_TAG"
+  echo "active_dir=$MAPLESS_DIR"
+  echo "input_bag=$BAG"
+  echo "fix_bag=${FINAL_OUT}.rsclbag"
+  echo "started=$STARTED_AT"
+  echo "duration_s=$((SECONDS - T0))"
+  echo "play_rate=$PLAY_RATE"
+  echo "vehicle_id=$VID"
+  echo "allow_old_version=${ALLOW_OLD_VERSION:-0}"
+} >"$PROV"
+echo "版本戳: $PROV"
 
 exit "$CMP_RC"
