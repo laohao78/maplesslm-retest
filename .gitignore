@@ -46,3 +46,6 @@ docs/**/*.xlsx
 
 # 定位源遥测原始 CSV（52 MB，可重新导出）
 projects/localization_data/
+
+# 录屏 / 视频（单份 10 MB 级，本地查看即可；右转场景那份 webm 就是这条）
+*.webm
