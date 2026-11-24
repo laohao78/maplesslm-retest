@@ -5,7 +5,9 @@
 # 注意：修改的是 vendored 配置，更新 senseauto-vehicle-config 模块后可能被覆盖，需要重跑。
 set -euo pipefail
 
-YAML="/opt/senseauto_active/senseauto-vehicle-config/sensor_scheme/vehicle_list.yaml"
+# shellcheck source=../retest_env.sh
+source "$(cd "$(dirname "$0")" && pwd)/../retest_env.sh"
+YAML="$SENSEAUTO_ACTIVE_ROOT/senseauto-vehicle-config/sensor_scheme/vehicle_list.yaml"
 VEHICLE_ID="A02-006"
 SCHEME="GAC_A02"
 
@@ -29,7 +31,7 @@ if grep -qE "^${VEHICLE_ID}:" "$YAML"; then
   exit 0
 fi
 
-if [ ! -d "/opt/senseauto_active/senseauto-vehicle-config/vehicle/${VEHICLE_ID}" ]; then
+if [ ! -d "$SENSEAUTO_ACTIVE_ROOT/senseauto-vehicle-config/vehicle/${VEHICLE_ID}" ]; then
   echo "WARN: vehicle/${VEHICLE_ID} 目录不存在，方案可能仍不可用"
 fi
 

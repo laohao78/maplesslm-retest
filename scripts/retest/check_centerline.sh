@@ -38,6 +38,8 @@ while [ $# -gt 0 ]; do
 done
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=retest_env.sh
+source "$SCRIPT_DIR/retest_env.sh"
 if [ -z "$BAG" ] || [ ! -f "$BAG" ]; then
   echo "ERROR: 找不到包: ${BAG:-（未指定）}"
   echo "用法: bash $0 <包> [输出csv] [--whole | --shards N]"
@@ -61,7 +63,7 @@ else
   # LOG_tostderr=1 让日志走 stderr，避免混进 JSON 流（脚本里也做了兜底过滤）。
   set +u
   # shellcheck disable=SC1091
-  source /opt/senseauto_active/senseauto-config/launcher_resource/env/env.bash
+  source "$SENSEAUTO_ACTIVE_ROOT/senseauto-config/launcher_resource/env/env.bash"
   export LOG_level=warn
   export LOG_tostderr=1
   set -u

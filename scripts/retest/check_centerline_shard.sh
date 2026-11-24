@@ -21,6 +21,8 @@ set -uo pipefail
 BAG="${1:-}"
 N="${2:-4}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=retest_env.sh
+source "$SCRIPT_DIR/retest_env.sh"
 OVERLAP_NS=$(( ${OVERLAP_S:-4} * 1000000000 ))
 
 if [ -z "$BAG" ] || [ ! -f "$BAG" ]; then
@@ -37,7 +39,7 @@ case "$N" in ''|*[!0-9]*) echo "ERROR: 段数要是数字"; exit 1;; esac
 
 set +u
 # shellcheck disable=SC1091
-source /opt/senseauto_active/senseauto-config/launcher_resource/env/env.bash
+source "$SENSEAUTO_ACTIVE_ROOT/senseauto-config/launcher_resource/env/env.bash"
 export LOG_level=warn
 export LOG_tostderr=1
 set -u

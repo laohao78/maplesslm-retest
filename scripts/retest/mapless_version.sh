@@ -13,8 +13,10 @@
 # 安装包目录默认 ~/下载，可用 MAPLESS_DL_DIR 覆盖。
 set -uo pipefail
 
-LINK=/opt/senseauto_active/senseauto-maplesslm
-DL_DIR="${MAPLESS_DL_DIR:-$HOME/下载}"
+# shellcheck source=retest_env.sh
+source "$(cd "$(dirname "$0")" && pwd)/retest_env.sh"
+LINK="$MAPLESS_ACTIVE_LINK"
+DL_DIR="$MAPLESS_DL_DIR"
 
 ACTIVE_DIR="$(readlink -f "$LINK" 2>/dev/null)"
 ACTIVE_VER="$(basename "${ACTIVE_DIR:-unknown}")"

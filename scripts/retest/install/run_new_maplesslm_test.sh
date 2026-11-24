@@ -4,15 +4,18 @@
 #       bag 留空或省略时，取 ~/下载 下最新的 .rsclbag
 set -uo pipefail
 
+# shellcheck source=../retest_env.sh
+source "$(cd "$(dirname "$0")" && pwd)/../retest_env.sh"
+
 BAG="${1:-}"
 if [ -z "$BAG" ]; then
-  BAG="$(ls -t /home/dfyx/下载/*.rsclbag 2>/dev/null | head -1 || true)"
+  BAG="$(ls -t "$MAPLESS_DL_DIR"/*.rsclbag 2>/dev/null | head -1 || true)"
 fi
 if [ -z "$BAG" ] || [ ! -f "$BAG" ]; then
   echo "ERROR: 找不到 bag"
   echo "  给定: ${1:-（未指定）}"
-  echo "  ~/下载 下可用的包："
-  ls -1t /home/dfyx/下载/*.rsclbag 2>/dev/null | head -10 | sed 's/^/    /' || echo "    （没有）"
+  echo "  $MAPLESS_DL_DIR 下可用的包："
+  ls -1t "$MAPLESS_DL_DIR"/*.rsclbag 2>/dev/null | head -10 | sed 's/^/    /' || echo "    （没有）"
   exit 1
 fi
 echo "使用 bag: $BAG"
@@ -24,8 +27,7 @@ fi
 RUN_SEC="${2:-0}"
 BAG_DIR="$(dirname "$BAG")"
 LOG_DIR="${BAG_DIR}/maplesslm_run_logs"
-PANGOLIN_LIB="/home/dfyx/th_workspace/.build/pangolin-install/lib"
-DAG="/opt/senseauto_active/senseauto-maplesslm/dag/rscl_maplesslm_nop_sdmap.dag"
+DAG="$MAPLESS_ACTIVE_LINK/dag/rscl_maplesslm_nop_sdmap.dag"
 
 mkdir -p "$LOG_DIR"
 
@@ -49,14 +51,14 @@ export launcher_camera_status=mdc_offline
 export launcher_data_machine=master
 export launcher_replay=True
 export launcher_rectify_mode="raw_ldc_resize"
-export launcher_config_folder=/opt/senseauto_active/senseauto-vehicle-config
-export launcher_senseauto_vehicle_config_dir=/opt/senseauto_active/senseauto-vehicle-config
+export launcher_config_folder="$SENSEAUTO_ACTIVE_ROOT/senseauto-vehicle-config"
+export launcher_senseauto_vehicle_config_dir="$SENSEAUTO_ACTIVE_ROOT/senseauto-vehicle-config"
 export launcher_use_ehr_map=true
 export launcher_use_hd_map=false
 
 # 先 source 环境，再把 pangolin 放到最前面（env.bash 可能重写 LD_LIBRARY_PATH）
 set +eu
-source /opt/senseauto_active/senseauto-config/launcher_resource/env/env.bash
+source "$SENSEAUTO_ACTIVE_ROOT/senseauto-config/launcher_resource/env/env.bash"
 set -eu
 export LD_LIBRARY_PATH="${PANGOLIN_LIB}:${LD_LIBRARY_PATH}"
 

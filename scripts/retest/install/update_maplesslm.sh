@@ -9,9 +9,16 @@
 # 会把 A02-006 的映射覆盖掉。
 set -euo pipefail
 
-PKM="/home/dfyx/rscl_install-V1.0_x86/l29_pkm_tools/build/senseauto-pkm"
-ACTIVE="/opt/senseauto_active/senseauto-maplesslm"
-DOWNLOAD_DIR="/home/dfyx/下载"
+# shellcheck source=../retest_env.sh
+source "$(cd "$(dirname "$0")" && pwd)/../retest_env.sh"
+PKM="$PKM_BIN"
+ACTIVE="$MAPLESS_ACTIVE_LINK"
+DOWNLOAD_DIR="$MAPLESS_DL_DIR"
+
+if [ -z "${PKM:-}" ]; then
+  echo "ERROR: 找不到 senseauto-pkm，可用 PKM_BIN=/path/to/senseauto-pkm 指定"
+  exit 1
+fi
 
 if [ "$(id -u)" -ne 0 ]; then
   echo "ERROR: 请用 sudo 运行："

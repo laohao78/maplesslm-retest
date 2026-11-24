@@ -27,6 +27,10 @@
 #   ALLOW_OLD_VERSION=1   当前版本不是 ~/下载 里最新的安装包时仍然继续（默认直接停止）
 set -uo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=retest_env.sh
+source "$SCRIPT_DIR/retest_env.sh"
+
 BAG="${1:-}"
 OUT="${2:-}"
 RUN_SEC="${3:-0}"
@@ -41,8 +45,7 @@ if [ -z "$BAG" ] || [ ! -f "$BAG" ]; then
 fi
 BAG_DIR="$(dirname "$BAG")"
 LOG_DIR="${MAPLESS_LOG_DIR:-$BAG_DIR/maplesslm_run_logs}"
-DAG="/opt/senseauto_active/senseauto-maplesslm/dag/rscl_maplesslm_nop_sdmap.dag"
-PANGOLIN_LIB="/home/dfyx/th_workspace/.build/pangolin-install/lib"
+DAG="$MAPLESS_ACTIVE_LINK/dag/rscl_maplesslm_nop_sdmap.dag"
 mkdir -p "$LOG_DIR"
 T0=$SECONDS
 STARTED_AT="$(date -Iseconds)"
@@ -53,7 +56,7 @@ STARTED_AT="$(date -Iseconds)"
 # 版本对不上直接停，避免又产出一批旧版结果；确认要用旧版时加 ALLOW_OLD_VERSION=1。
 VER_TOOL="$(dirname "$0")/mapless_version.sh"
 MAPLESS_VER="$(bash "$VER_TOOL" --short)"
-MAPLESS_DIR="$(readlink -f /opt/senseauto_active/senseauto-maplesslm 2>/dev/null)"
+MAPLESS_DIR="$(readlink -f "$MAPLESS_ACTIVE_LINK" 2>/dev/null)"
 VER_CHECK="$(bash "$VER_TOOL" --check 2>&1)"
 VER_RC=$?
 echo "$VER_CHECK"
@@ -124,7 +127,7 @@ fi
 # 输出会整体偏 90°：位置差几十米、curLaneId 大面积为 0，看着像“新版本坏了”。
 # 与其事后查半天，不如开跑前就拦下来。
 CAR_NO="$(basename "$BAG" | sed -n 's/^00\([0-9]\+\)-car.*/\1/p')"
-VCFG=/opt/senseauto_active/senseauto-vehicle-config/vehicle
+VCFG="$SENSEAUTO_ACTIVE_ROOT/senseauto-vehicle-config/vehicle"
 if [ -n "$CAR_NO" ] && [ -d "$VCFG/A02-$CAR_NO" ] && [ "$VID" != "A02-$CAR_NO" ]; then
   echo "ERROR: 包号暗示这台车是 A02-$CAR_NO（$VCFG/A02-$CAR_NO 存在），"
   echo "       但当前 VEHICLE_ID=$VID。选错会让自车整体偏 90°。"
@@ -149,7 +152,9 @@ rm -f "${OUT}"* 2>/dev/null
 
 # 框架只认 warn / error，不认 warning（2026-11-11 实测：warning 会回退到 info，
 # 整场刷 950 万行 / 1.4 GB 日志，和录制包抢同一块盘，odom 后半段掉到 ~20 Hz）。
-export LOG_level=warn
+# 现用 error：更安静，但 `cost over` 是 warn 级，调成 error 后日志里统计不到它
+# （2026-11-20 实测对比：只影响日志内容，是否影响输出频率看当次复测结果）。
+export LOG_level=error
 export LOG_tostderr=1
 export launcher_rec_pause=false
 export launcher_sensor_scheme=GAC_A02
@@ -167,13 +172,13 @@ export launcher_camera_status=mdc_offline
 export launcher_data_machine=master
 export launcher_replay=True
 export launcher_rectify_mode="raw_ldc_resize"
-export launcher_config_folder=/opt/senseauto_active/senseauto-vehicle-config
-export launcher_senseauto_vehicle_config_dir=/opt/senseauto_active/senseauto-vehicle-config
+export launcher_config_folder="$SENSEAUTO_ACTIVE_ROOT/senseauto-vehicle-config"
+export launcher_senseauto_vehicle_config_dir="$SENSEAUTO_ACTIVE_ROOT/senseauto-vehicle-config"
 export launcher_use_ehr_map=true
 export launcher_use_hd_map=false
 
 set +u
-source /opt/senseauto_active/senseauto-config/launcher_resource/env/env.bash
+source "$SENSEAUTO_ACTIVE_ROOT/senseauto-config/launcher_resource/env/env.bash"
 set -u
 export LD_LIBRARY_PATH="${PANGOLIN_LIB}:${LD_LIBRARY_PATH}"
 

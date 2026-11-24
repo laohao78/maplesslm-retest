@@ -3,9 +3,12 @@
 # 用法：bash verify_maplesslm_outputs.sh <bag> [录制秒数]
 set -uo pipefail
 
+# shellcheck source=../retest_env.sh
+source "$(cd "$(dirname "$0")" && pwd)/../retest_env.sh"
+
 BAG="${1:-}"
 if [ -z "$BAG" ]; then
-  BAG="$(ls -t /home/dfyx/下载/*.rsclbag 2>/dev/null | head -1 || true)"
+  BAG="$(ls -t "$MAPLESS_DL_DIR"/*.rsclbag 2>/dev/null | head -1 || true)"
 fi
 if [ -z "$BAG" ] || [ ! -f "$BAG" ]; then
   echo "ERROR: 找不到 bag（给定：${1:-未指定}）"
@@ -15,10 +18,9 @@ fi
 BAG_DIR="$(dirname "$BAG")"
 LOG_DIR="${BAG_DIR}/maplesslm_run_logs"
 # 输出包按当前模块版本命名，避免覆盖历史基线（如 1029 版的 maplesslm_out_check）
-VER="$(basename "$(readlink -f /opt/senseauto_active/senseauto-maplesslm)" 2>/dev/null)"
-OUT_BAG="${OUT_BAG:-/home/dfyx/下载/maplesslm_out_${VER%%+*}}"
-PANGOLIN_LIB="/home/dfyx/th_workspace/.build/pangolin-install/lib"
-DAG="/opt/senseauto_active/senseauto-maplesslm/dag/rscl_maplesslm_nop_sdmap.dag"
+VER="$(basename "$(readlink -f "$MAPLESS_ACTIVE_LINK")" 2>/dev/null)"
+OUT_BAG="${OUT_BAG:-$MAPLESS_DL_DIR/maplesslm_out_${VER%%+*}}"
+DAG="$MAPLESS_ACTIVE_LINK/dag/rscl_maplesslm_nop_sdmap.dag"
 REC_SEC="${2:-50}"
 
 rm -rf "$OUT_BAG" "$OUT_BAG".* 2>/dev/null
@@ -41,13 +43,13 @@ export launcher_camera_status=mdc_offline
 export launcher_data_machine=master
 export launcher_replay=True
 export launcher_rectify_mode="raw_ldc_resize"
-export launcher_config_folder=/opt/senseauto_active/senseauto-vehicle-config
-export launcher_senseauto_vehicle_config_dir=/opt/senseauto_active/senseauto-vehicle-config
+export launcher_config_folder="$SENSEAUTO_ACTIVE_ROOT/senseauto-vehicle-config"
+export launcher_senseauto_vehicle_config_dir="$SENSEAUTO_ACTIVE_ROOT/senseauto-vehicle-config"
 export launcher_use_ehr_map=true
 export launcher_use_hd_map=false
 
 set +eu
-source /opt/senseauto_active/senseauto-config/launcher_resource/env/env.bash
+source "$SENSEAUTO_ACTIVE_ROOT/senseauto-config/launcher_resource/env/env.bash"
 set -eu
 export LD_LIBRARY_PATH="${PANGOLIN_LIB}:${LD_LIBRARY_PATH}"
 

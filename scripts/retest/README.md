@@ -3,6 +3,22 @@
 从装新版到产出 `-fix` 包、再到判读结果，所有脚本都在这。
 完整步骤、判定标准和踩过的坑见 [复测工作流](../../docs/05-回归复测/复测工作流.md)。
 
+## 在别的电脑上跑（skill）
+
+仓库自带 skill：`.claude/skills/mapless-retest/`。另一台电脑 clone 本仓库、装好 `rsclbag`
+等工具链后，让 Claude 使用这个 skill，就能按同一套顺序跑 A/B 两条流并出报告，
+不用照文档手工拼命令。报告默认写到包旁的 `reports/`。
+
+脚本里不再写死用户名和仓库位置，默认值集中在 `retest_env.sh`，全部可用环境变量覆盖：
+
+| 变量 | 默认 | 用途 |
+|---|---|---|
+| `SENSEAUTO_ACTIVE_ROOT` | `/opt/senseauto_active` | pkm 模块根目录 |
+| `MAPLESS_ACTIVE_LINK` | `$SENSEAUTO_ACTIVE_ROOT/senseauto-maplesslm` | active 软链 |
+| `MAPLESS_DL_DIR` | 登录用户的 `~/下载` | 安装包目录（sudo 下按 `SUDO_USER` 推） |
+| `PANGOLIN_LIB` | `<仓库>/.build/pangolin-install/lib` | 启动模块的动态库路径 |
+| `PKM_BIN` | PATH 里的 `senseauto-pkm`，否则 rscl_install 常见位置 | 安装工具 |
+
 ## 两条复测流
 
 | | A 主流复测 | B 点序复测（垂直测试） |
@@ -136,6 +152,30 @@ bash scripts/retest/check_centerline.sh "<包>" --shards 6
 
 自车车道取的是 `vehicleStateMnop.curLaneId`，不是 `vehicleState.curLaneId`。
 
+### 4. 空中心线检查（车道存在但 centerPoints 为空）
+
+针对「中心线偶发存在空值导致下游崩溃」：车道出现在 `roadStructure.lanes`，
+但 `centerPoints` 长度为 0，下游拿到空壳车道后 deref 崩溃。
+
+```bash
+# 单包，默认 4 段分片（~2 min/包）
+bash scripts/retest/check_empty_centerline.sh "<包>"
+
+# 整包核对
+bash scripts/retest/check_empty_centerline.sh "<包>" --whole
+
+# 批量：目录下所有 *.rsclbag（原包和 -fix 包各自成行）
+bash scripts/retest/check_empty_centerline.sh --batch "<目录>"
+```
+
+输出：事件表 `<包目录>/maplesslm_run_logs/empty_centerline_<包名>.tsv`，
+一行一个事件（lane_id、起止相对时间、时长、帧数、起止墙钟）。
+判据：连续（间隔 ≤0.5 s）≥3 帧才算事件；1–2 点的短桩、边界线空、整帧 `lanes=0`
+都不算命中。原包和 fix 包各扫一遍就是 A/B。
+
+已确认案例：`00099-M1808.002.20261120174204`，lane `42346499`，
+`17:42:55.290–17:43:24.330` 连续 562 帧（29.0 s）`centerPoints` 为空。
+
 ## 文件索引
 
 | 文件 | 作用 |
@@ -156,3 +196,6 @@ bash scripts/retest/check_centerline.sh "<包>" --shards 6
 | `check_centerline.sh` | 点序复测入口：默认 4 段分片，`--whole` 走整包 |
 | `check_centerline_shard.sh` | 分片引擎：按时间切 N 段并行扫，合并去重后汇总（结果与整包逐行一致） |
 | `summarize_centerline.py` | 汇总 CSV：点序命中、异常时段、车道清单；非点序标记单独计数 |
+| `check_empty_centerline.sh` | 空中心线入口：单包 / `--whole` / `--batch <目录>`，默认 4 段分片 |
+| `check_empty_centerline.py` | 流式判据：输出「lane 存在但 centerPoints 为空」的命中行 |
+| `summarize_empty_centerline.py` | 把命中行合并成事件（lane_id、起止、时长、帧数），过滤短命事件 |
