@@ -11,7 +11,8 @@
 | 功能 | A：RViz 可视化流程 | B：rsclbag 报告流程 | 产物 |
 |---|---|---|---|
 | **功能①** 绑定结论（红绿灯-停止线-车道） | 包内 C++ 节点 + `run_visualizer.sh` / `run_visualizer_player.sh` | 包内 `scripts/binding_report.py` | [`binding_reports/`](binding_reports/)（md + 逐帧 CSV + PNG） |
-| **功能②** 中线偏差（mapless-感知-LDMap） | 包内 `scripts/feature2_centerline_offsets.py` | 包内 `scripts/measure_centerline_offsets.py`（量测可用，**报告形态待写**） | 暂无 |
+| **功能②** 中线偏差（mapless-感知-LDMap） | 包内 `scripts/feature2_centerline_offsets.py` | 包内 `scripts/centerline_report.py`（画图 `centerline_report_chart.py`） | [`centerline_reports/`](centerline_reports/)（按包分文件夹，`原跑-*` / `复测-*`） |
+| **功能②-C** 帧间连续性 | 无（量级毫米，RViz 看不出） | 包内 `scripts/centerline_continuity.py`（画图 `centerline_continuity_chart.py`） | [`continuity_reports/`](continuity_reports/)（同上） |
 
 两条流程共用的几何口径只有一份：包内 `scripts/centerline_geom.py`（纯 numpy）——
 离线脚本必须 import 它，不要再复制。
@@ -21,7 +22,9 @@
 | [`visualizer_ws/`](visualizer_ws/) | 源码级 | 是（`build/`、`devel/`、`dae/` 除外） | ROS Noetic catkin 工作区：消息包 + 红绿灯/中心线 RViz 可视化包。见 [包 README](visualizer_ws/src/mapless_scene_visualizer/README.md) |
 | [`bags/`](bags/) | ~15 G | **否** | 转好的 ROS 包 + 原始 rsclbag。换机器要重新放，见下表 |
 | [`localization_data/`](localization_data/) | 52 M | **否** | 车号 901 的定位源遥测 CSV（1 Hz，2026-11-06），是定位源可视化报告的唯一数据源 |
-| [`binding_reports/`](binding_reports/) | 小 | 是 | 逐包绑定状态报告（00356 / 00421 等）：只复述 mapless 输出了什么，不判对错 |
+| [`binding_reports/`](binding_reports/) | 小 | 是 | ①-B 绑定状态报告（00356 / 00421 / 00219 / 00055）：只复述 mapless 输出了什么，不判对错 |
+| [`centerline_reports/`](centerline_reports/) | 小 | 是 | ②-B 中线偏差报告（00205、00375），按包分文件夹 |
+| [`continuity_reports/`](continuity_reports/) | 小 | 是 | ②-C 帧间连续性报告（00375），按包分文件夹 |
 | [`smoke_test-tunnel_toolkit-2026-10-29/`](smoke_test-tunnel_toolkit-2026-10-29/) | 3.7 M | 是 | 隧道报告工具包的**冒烟测试**产出（输入不是隧道，只为证明工具链能跑通）。不是隧道结论 |
 | [`noa3_centerline_gap-2026-10-30/`](noa3_centerline_gap-2026-10-30/) | 304 K | 是 | 00346（NOA3）包上的中心线偏置两张图，**没有配套文字结论** |
 | [`我的改动.md`](我的改动.md) | 小 | 是 | 对交接副本做过的每一处改动：改了什么、为什么、怎么验证 |
