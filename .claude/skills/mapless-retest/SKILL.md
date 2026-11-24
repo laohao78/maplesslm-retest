@@ -1,6 +1,6 @@
 ---
 name: mapless-retest
-description: 复测 maplesslm：用当前安装版本把 .rsclbag 原包重放成 -fix 包、逐通道对比、扫描中心线点序，并按模板出带版本号的报告。当用户提到复测、回归、出 fix 包、重放包、点序、折返、centerline、装/升级 maplesslm 时使用。
+description: 复测 maplesslm：把 .rsclbag 原包重放成 -fix 包、逐通道对比、扫点序/空中心线，并按模板出带版本号的报告；也覆盖三个离线缺陷报告（绑定结论、中线偏差、帧间连续性）。当用户提到复测、回归、出 fix 包、重放包、点序、折返、空中心线、centerline、绑定结论、中线偏差、连续性、装/升级 maplesslm 时使用。
 ---
 
 # mapless 复测
@@ -9,6 +9,10 @@ description: 复测 maplesslm：用当前安装版本把 .rsclbag 原包重放�
 
 - **A 出 fix 包**：原包回放 → 新版重算 → 录成 `<原包>-fix-<版本短号>.rsclbag` → 与原包逐通道对比。
 - **B 点序复测**：扫 `/maplesslm/scene_navi_map` 的 `centerPoints`，找相邻段夹角 >120° 的折返，出原包 vs fix 对比。
+- **C 空中心线**：找「车道存在但 `centerPoints` 为空」的帧，合并成事件。
+
+复测之外还有**三个离线缺陷报告**（①-B 绑定结论、②-B 中线偏差、②-C 帧间连续性）：
+输入单个包，回答「包里发生了什么」，见 [references/three-reports.md](references/three-reports.md)。
 
 脚本在 `<仓库根>/scripts/retest/`（本 skill 在 `<仓库根>/.claude/skills/mapless-retest/`，
 仓库根 = 本文件往上三级）。细节以 `scripts/retest/README.md` 为准；两份不一致时以 README 为最新。
@@ -35,6 +39,9 @@ df -h <包所在磁盘>                          # 出 fix 包要 ~1.5 倍原包
 | 点序、折返、中心线、`centerPoints` | B（[references/flow-b.md](references/flow-b.md)） |
 | 空中心线、车道在但 `centerPoints` 为空、下游崩溃 | C（[references/flow-c.md](references/flow-c.md)） |
 | 完整复测（A 的结果再验点序/空中心线） | 先 A，再对原包和 fix 包各跑 B、C |
+| 绑定结论、红绿灯-停止线-车道绑没绑上 | [three-reports.md](references/three-reports.md) ①-B |
+| 中线偏差、中心线贴着感知还是 LD | [three-reports.md](references/three-reports.md) ②-B |
+| 连续性、帧间跳变、中心线抖不抖 | [three-reports.md](references/three-reports.md) ②-C |
 
 ## 2. A：出 fix 包
 
@@ -79,7 +86,26 @@ bash scripts/retest/check_empty_centerline.sh --batch "<目录>"  # 批量，原
   （lane_id、起止、时长、帧数、墙钟）。
 - 原包和 fix 包要成对跑：fix 侧事件归零才算修复，原包基线记进报告。
 
-## 5. 报告
+## 5. 三个离线缺陷报告（非复测）
+
+输入单个包（原包或 fix 包均可），直接出缺陷报告；脚本在
+`projects/visualizer_ws/src/mapless_scene_visualizer/scripts/`，`python3 -I` 跑，不需要 source ROS：
+
+| 报告 | 脚本 | 产物目录 |
+|---|---|---|
+| ①-B 绑定结论 | `binding_report.py` | `projects/binding_reports/` |
+| ②-B 中线偏差 | `centerline_report.py` | `projects/centerline_reports/<包名>/` |
+| ②-C 帧间连续性 | `centerline_continuity.py` | `projects/continuity_reports/<包名>/` |
+
+- 跑之前 source 模块 env 并 `export LD_LIBRARY_PATH=/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH`
+  （否则 numpy 崩在 `libgfortran.so.3`，见 troubleshooting）。
+- 三份报告都**只复述输出、不判对错、不归因**；LD 一律按 `lane.id` 取，不看 `mapHeader` 时间戳。
+- 回答「lane X 绑定情况」时筛逐帧 CSV 的 `cur_lane=X` 分段汇报，并说明「部分绑定」是哪一种
+  （缺一侧 / nodeID 0:0）。
+- 原包与 fix 包各跑一遍就是同一口径的 A/B 对照，文件名前缀写 `原跑` / `复测`。
+- 命令、口径、判据、读法全部见 [references/three-reports.md](references/three-reports.md)。
+
+## 6. 报告
 
 默认写到 `<包目录>/reports/`，文件名带版本短号：
 
@@ -91,7 +117,7 @@ bash scripts/retest/check_empty_centerline.sh --batch "<目录>"  # 批量，原
 B 报告必须给「原包 / fix」两列的行数、帧数、车道数、最大后撤/重走，并写明口径。
 模板见 [references/report.md](references/report.md)。
 
-## 6. 成本与批量
+## 7. 成本与批量
 
 | 步骤 | 单包 |
 |---|---|
@@ -103,7 +129,7 @@ B 报告必须给「原包 / fix」两列的行数、帧数、车道数、最大
 批量（>1 包）先跟用户确认包清单和是否流水线（出第 N+1 包时扫第 N 包，约 3.5 min/包）。
 日志按包分开写，别用一个日志互相覆盖。
 
-## 7. 红线
+## 8. 红线
 
 - **sudo 密码、token 一律不写进任何文件、命令历史或报告**。需要 sudo 时把命令交给用户执行，
   或逐条确认后再跑；安装类命令必须先经用户同意。
@@ -119,5 +145,6 @@ B 报告必须给「原包 / fix」两列的行数、帧数、车道数、最大
 - [references/flow-a.md](references/flow-a.md) — 出 fix 包细节与对比判读
 - [references/flow-b.md](references/flow-b.md) — 点序扫描、分片/整包、尾截断复核
 - [references/flow-c.md](references/flow-c.md) — 空中心线：判据、事件表、A/B、批量
+- [references/three-reports.md](references/three-reports.md) — ①-B 绑定 / ②-B 中线偏差 / ②-C 连续性
 - [references/report.md](references/report.md) — 报告模板与命名
 - [references/troubleshooting.md](references/troubleshooting.md) — 已知坑

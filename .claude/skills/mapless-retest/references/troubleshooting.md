@@ -7,6 +7,7 @@
 | fix 包 odom 频率只有 62–94 Hz | `PLAY_RATE>1` | 正式复测改回 1 倍速，重跑 |
 | 自车整体偏 90°、`curLaneId` 大量为 0 | 车参选错（A02-006 是单位阵） | 按包名设 `VEHICLE_ID=A02-xxx`；脚本会拦截明显不匹配 |
 | 模块刷 `fd_ == nullptr` | `/tmp/logs` 权限被 sudo 改成 root | `sudo chmod 777 /tmp/logs`，不影响结果 |
+| python 一 `import numpy` 就报 `libgfortran.so.3: cannot open shared object file` | 新装 maplesslm 的 `senseauto-3rdparty/3rdparty/lib/liblapack.so.3` 在 `LD_LIBRARY_PATH` 里排在系统库前，它依赖本机不存在的 gfortran 3 | source env 后 `export LD_LIBRARY_PATH=/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH`；`rscl_channel` 本身不受影响，所以现象是「echo 能出消息、python 崩」 |
 | `rsclbag` 命令卡住 | 用 `grep -q` 提前关管道，reader 写满阻塞 | 用 `grep -c` 读完输出（脚本已按此写） |
 | filter 退出码 1 | 工具已知行为，产物可能有效 | 检查产物再判断，不要用 `&&` 串 |
 | 分片扫描结果比整包少 | 段边界未完全重叠 / 尾截断 | 加大 `OVERLAP_S` 或整包复核 |

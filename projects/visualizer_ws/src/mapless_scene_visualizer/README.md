@@ -5,6 +5,10 @@
 「红绿灯」只是功能① 的一半。节点名和话题名**没有**跟着改
 （`/traffic_light_visualizer/*` 是功能① 的对外接口，需求说明书里写死了）。
 
+三个离线报告（①-B 绑定、②-B 中线偏差、②-C 连续性）的命令、口径和判据也整理进了
+复测 skill 的 [references/three-reports.md](../../../../.claude/skills/mapless-retest/references/three-reports.md)，
+给别的机器/别人照抄用；两处不一致时以本 README 为准。
+
 节点为原生 C++（`traffic_light_visualizer_node`），直接订阅
 `/maplesslm/scene_navi_map`，使用工作区内的 `scene_navimap` 消息包。输出为
 `/traffic_light_visualizer/markers` (`visualization_msgs/MarkerArray`)。

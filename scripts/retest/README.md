@@ -32,6 +32,11 @@
 两条流共用 fix 包：A 产出它，B 复用它；B 也可以直接扫原包取「改前」基线。
 **点序流只判点序**——长段、侧别不在它的结论范围内。
 
+三个离线缺陷报告（①-B 绑定结论 / ②-B 中线偏差 / ②-C 帧间连续性）**不属于复测流**：
+输入单个包、回答「包里发生了什么」。命令与判据见
+[skill 的 three-reports.md](../../.claude/skills/mapless-retest/references/three-reports.md)，
+以可视化包的 README 为准。
+
 ### 时间构成
 
 **A 出 fix 包（实测 190–191 s）**
