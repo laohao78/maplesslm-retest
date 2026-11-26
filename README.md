@@ -12,7 +12,7 @@
 ```
 th_workspace/
 ├── README.md          ← 唯一入口
-├── docs/              文档，按主题分 6 类（01–06）+ figures/
+├── docs/              文档，按主题分 7 类（01–07）+ figures/
 ├── scripts/           通用脚本；复测链路全在 scripts/retest/
 ├── projects/          代码、数据、产出物（报告都在这里）
 ├── refs/              只读基线（交接材料、设计文档、厂家工具）
@@ -25,7 +25,7 @@ th_workspace/
 
 | 目录 | 内容 |
 |---|---|
-| [docs/](docs) | 全部文档，按主题分六类，见下表；截图在 [docs/figures/](docs/figures)（20 张） |
+| [docs/](docs) | 全部文档，按主题分七类（01–06 主题 + [07 交接](docs/07-交接-2026-11-27/00-交接总览.md)），见下表；截图在 [docs/figures/](docs/figures)（20 张） |
 | [scripts/](scripts) | 通用脚本 + [scripts/retest/](scripts/retest/)（17 个文件 + `install/` 5 个），见下文 |
 | [projects/](projects) | 工程与产出物：`visualizer_ws/`、`bags/`（不入库）、`binding_reports/`、`centerline_reports/`、`continuity_reports/`、`localization_data/`、[我的改动.md](projects/我的改动.md)。逐个目录见 [projects/README.md](projects/README.md) |
 | [refs/](refs) | [段钧珂交接/](refs/段钧珂交接)、[行车融合定位学习资料/](refs/行车融合定位学习资料)、[SenseautoViewer/](refs/SenseautoViewer-ubuntu2004-0.47.1-20251121)、[原始资料/](refs/原始资料) —— **只读基线，不修改** |
@@ -36,6 +36,7 @@ th_workspace/
 
 | 我要… | 去哪 |
 |---|---|
+| **刚接手这摊工作** | [docs/07-交接-2026-11-27/00-交接总览.md](docs/07-交接-2026-11-27/00-交接总览.md)（资产地图、待跟踪、隐性知识、演练脚本） |
 | 复测一个新版本 / 出 fix 包 | [复测工作流 §十 操作手册](docs/05-回归复测/复测工作流.md)，或直接用 skill |
 | 扫点序 / 空中心线 | [中心线点序复测/](docs/05-回归复测/中心线点序复测/)、[scripts/retest/README.md](scripts/retest/README.md) |
 | 出绑定结论 / 中线偏差 / 连续性报告 | [skill 的 three-reports.md](.claude/skills/mapless-retest/references/three-reports.md)，口径以[可视化包 README](projects/visualizer_ws/src/mapless_scene_visualizer/README.md) 为准 |
@@ -106,6 +107,18 @@ th_workspace/
 | [第14天-右转场景分析报告/](docs/06-工作日志/第14天-右转场景分析报告/右转场景分析报告-简易版-2026-11-17.md) | 右转后错车道 / 横加速度：分析报告、图表、录屏截图、杰哥正式稿 |
 | [第16天.md](docs/06-工作日志/第16天.md) / [第17天.md](docs/06-工作日志/第17天.md) / [第18天.md](docs/06-工作日志/第18天.md) / [第19天.md](docs/06-工作日志/第19天.md) | 复测流程 skill 化、空中心线流、V1.27 准出报告等 |
 | [第一天-学习笔记/](docs/06-工作日志/第一天-学习笔记/README.md) | 只服务第一天：学习路线、调研、Socratic 自检、六篇笔记、汇报稿 |
+
+### 07-交接-2026-11-27（5 篇）
+
+2026-11-27 交接给杰哥 / 后续接手人。**刚接手先看这里**。
+
+| 文档 | 内容 |
+|---|---|
+| [00-交接总览](docs/07-交接-2026-11-27/00-交接总览.md) | 负责什么、现在能/不能做什么、D+1/D+3/D+7 路线、五条约定、联系人 |
+| [01-资产地图](docs/07-交接-2026-11-27/01-资产地图.md) | 文档/脚本/报告逐项状态（活跃/参考/历史/待验/已废弃），含已废弃口径清单 |
+| [02-未完成与待跟踪](docs/07-交接-2026-11-27/02-未完成与待跟踪.md) | 场景库、判据、故障码、V1.27 验证、点序/空中心线/00375/00262/00260、导航六类 |
+| [03-只有我知道的事](docs/07-交接-2026-11-27/03-只有我知道的事.md) | 口径为什么这么定、数字何时不能引用、哪一层的判断口诀、环境坑、协作方式 |
+| [04-演练脚本](docs/07-交接-2026-11-27/04-演练脚本.md) | 60 分钟实操 + 验收清单 + 常见失败对照；接手人亲手跑通才算交接完成 |
 
 ### figures/
 
