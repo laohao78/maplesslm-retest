@@ -13,7 +13,7 @@
 th_workspace/
 ├── README.md          ← 唯一入口
 ├── docs/              文档，按主题分 7 类（01–07）+ figures/
-├── scripts/           通用脚本；复测链路全在 scripts/retest/
+├── scripts/           通用脚本；复测链路（A 出包 / B 点序 / C 空中心线 / D 错车道）全在 scripts/retest/
 ├── projects/          代码、数据、产出物（报告都在这里）
 ├── refs/              只读基线（交接材料、设计文档、厂家工具）
 ├── .claude/skills/    mapless-retest：复测与三份离线报告的可执行说明
@@ -138,6 +138,7 @@ th_workspace/
 | [make_fix_bag.sh](scripts/retest/make_fix_bag.sh) | 回放原包 + 新版重算 → `-fix-<版本短号>.rsclbag`，结束自动逐通道对比、写 `provenance` |
 | [check_centerline.sh](scripts/retest/check_centerline.sh) | 点序复测入口：默认 4 段分片（`--whole` 整包） |
 | [check_empty_centerline.sh](scripts/retest/check_empty_centerline.sh) | 空中心线复测入口：单包 / `--whole` / `--batch <目录>` |
+| [check_lane_match.sh](scripts/retest/check_lane_match.sh) | 错车道检测（流 D）：LD 同 id 车道 vs mapless 自车车道，出偏移事件表 + 曲线 |
 | [compare_retest.py](scripts/retest/compare_retest.py) | 旧输出 vs fix 包的自车上下文对比，「这次重跑能不能用」 |
 | [compare_bag_channels.py](scripts/retest/compare_bag_channels.py) | 两个 rsclbag 的通道清单与条数对比（`make_fix_bag.sh` 自动调） |
 | [compare_maps.py](scripts/retest/compare_maps.py) / [compare_odom.py](scripts/retest/compare_odom.py) | 两包的地图几何 / 定位结果对比 |

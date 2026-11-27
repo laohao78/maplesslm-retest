@@ -19,7 +19,7 @@
 | `PANGOLIN_LIB` | `<仓库>/.build/pangolin-install/lib` | 启动模块的动态库路径 |
 | `PKM_BIN` | PATH 里的 `senseauto-pkm`，否则 rscl_install 常见位置 | 安装工具 |
 
-## 两条复测流
+## 复测流（A/B 两条为主，C/D 为垂直测试）
 
 | | A 主流复测 | B 点序复测（垂直测试） |
 |---|---|---|
@@ -29,7 +29,16 @@
 | 判定 | 通道清单/条数、自车上下文表（车参、频率、mapType） | 折返 + `rev_m` / `retrace_m` |
 | 单包成本 | 约 190 s（回放 120 s 是硬成本） | 整包约 3 min；4 段分片约 1.5 min |
 
-两条流共用 fix 包：A 产出它，B 复用它；B 也可以直接扫原包取「改前」基线。
+两条主流程共用 fix 包：A 产出它，B 复用它；B 也可以直接扫原包取「改前」基线。
+
+另有两条垂直测试，都复用 A 的 fix 包，也可直接扫原包取基线：
+
+| | C 空中心线 | D 错车道 |
+|---|---|---|
+| 回答 | 车道在但 `centerPoints` 为空 | mapless 自车车道偏离 LD 同 id 车道 |
+| 判据 | 连续（≤0.5 s）≥3 帧为空才算事件 | 窗口平均 \|Δy\| >1.5 m 且持续 ≥2 s |
+| 工具 | `check_empty_centerline.sh` | `check_lane_match.sh` |
+| 成本 | 约 110 s/包（分片） | 约 3 min/包 |
 **点序流只判点序**——长段、侧别不在它的结论范围内。
 
 三个离线缺陷报告（①-B 绑定结论 / ②-B 中线偏差 / ②-C 帧间连续性）**不属于复测流**：
@@ -181,6 +190,26 @@ bash scripts/retest/check_empty_centerline.sh --batch "<目录>"
 已确认案例：`00099-M1808.002.20261120174204`，lane `42346499`，
 `17:42:55.290–17:43:24.330` 连续 562 帧（29.0 s）`centerPoints` 为空。
 
+### 5. 错车道检测（流 D）
+
+针对「左右转后匹配错车道」：LD 同 id 车道 vs mapless 自车车道，逐帧窗口平均 |Δy|。
+
+```bash
+# 单包；默认事件表与曲线图写到 <包目录>/maplesslm_run_logs/
+bash scripts/retest/check_lane_match.sh "<包>"
+
+# 指定产物位置
+bash scripts/retest/check_lane_match.sh "<包>" --events /tmp/lane_match.tsv --png /tmp/lane_match.png
+```
+
+- 口径：自车车道取 `roadStructure.lanes` 中 x 跨 0 且 |y| 最小者；LD 按 `lane.id` 取，
+  用该帧之前最近的 INS（lat/lon/yaw）从 GCJ-02 转到自车系；两条线在 x∈[−10,10] 每 2 m 插值相减。
+- 判据：平均 |Δy| **>1.5 m** 且持续 **≥2 s** 记一段偏移（`TH` / `MIN_S` 可用环境变量调）。
+- 输出：事件表（start/end/dur/mean/max/frames/lane）+ 曲线图（逐帧 |Δy| + 阈值 + 偏移段底色）。
+- **已知局限**：换道时 `curLaneId` 会跳、横向差会短暂超阈，当前会误报；
+  换道与错道尚未自动区分，事件表要人工复核（与 00262 的人工分析对照过一次）。
+- 已在 00002 等包上跑通；判据阈值待用 6 个错车道包校准。
+
 ## 文件索引
 
 | 文件 | 作用 |
@@ -202,5 +231,6 @@ bash scripts/retest/check_empty_centerline.sh --batch "<目录>"
 | `check_centerline_shard.sh` | 分片引擎：按时间切 N 段并行扫，合并去重后汇总（结果与整包逐行一致） |
 | `summarize_centerline.py` | 汇总 CSV：点序命中、异常时段、车道清单；非点序标记单独计数 |
 | `check_empty_centerline.sh` | 空中心线入口：单包 / `--whole` / `--batch <目录>`，默认 4 段分片 |
+| `check_lane_match.sh` | 错车道入口（流 D）：事件表 + 曲线图；`check_lane_match.py` 判据、`lane_match_chart.py` 画图 |
 | `check_empty_centerline.py` | 流式判据：输出「lane 存在但 centerPoints 为空」的命中行 |
 | `summarize_empty_centerline.py` | 把命中行合并成事件（lane_id、起止、时长、帧数），过滤短命事件 |
