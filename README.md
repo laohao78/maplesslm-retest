@@ -184,7 +184,7 @@ th_workspace/
 
 ## 版本管理
 
-整个工作区是 git 仓库（2026-10-29 初始化），远端 `git@github.com:laohao78/th_workspace.git`。
+整个工作区是 git 仓库（2026-10-29 初始化），远端 `git@github.com:laohao78/maplesslm-retest.git`。
 
 入库：文档、脚本、源码、跑包报告。不入库（`.gitignore`）：`.build/`、`refs/段钧珂交接/`、
 `refs/SenseautoViewer-*/`、`projects/bags/`、`projects/localization_data/`、catkin 编译产物、
