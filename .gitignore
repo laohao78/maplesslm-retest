@@ -50,5 +50,3 @@ projects/localization_data/
 # 录屏 / 视频（单份 10 MB 级，本地查看即可；右转场景那份 webm 就是这条）
 *.webm
 
-# 交接包的工作空间内副本（正式交付件在工作空间外，这里只为便于查看；可由 docs/07 与脚本重建）
-projects/mapless-retest-handover-2026-11-27/

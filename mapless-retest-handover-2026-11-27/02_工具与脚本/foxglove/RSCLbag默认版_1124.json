@@ -1,0 +1,612 @@
+{
+  "configById": {
+    "3D!18i6zy7": {
+      "layers": {
+        "845139cb-26bc-40b3-8161-8ab60af4baf5": {
+          "visible": true,
+          "frameLocked": true,
+          "label": "Grid",
+          "instanceId": "845139cb-26bc-40b3-8161-8ab60af4baf5",
+          "layerId": "foxglove.Grid",
+          "size": 2.321,
+          "divisions": 10,
+          "lineWidth": 1,
+          "color": "#248eff",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "order": 1
+        }
+      },
+      "cameraState": {
+        "perspective": true,
+        "distance": 84.09478170650407,
+        "phi": 66.37626588387147,
+        "thetaOffset": 81.97353951486355,
+        "targetOffset": [
+          20.702646688627308,
+          0.6187295609343486,
+          1.952858161041712e-14
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {
+        "/amap/nav_route/info_marker": {
+          "visible": true
+        },
+        "/decision_planning/trajectory_marker": {
+          "visible": false
+        },
+        "/ehr/ldmap_marker": {
+          "visible": false,
+          "ns:lane_centerline": {
+            "visible": true
+          },
+          "namespaces": {
+            "lane_centerline": {
+              "visible": true
+            },
+            "lane_id": {
+              "visible": true
+            },
+            "lane_line_id": {
+              "visible": true
+            },
+            "map_cross_walk": {
+              "visible": true
+            },
+            "map_lane_line": {
+              "visible": true
+            },
+            "map_stop_line": {
+              "visible": true
+            },
+            "": {
+              "visible": true
+            }
+          },
+          "ns:lane_id": {
+            "visible": true
+          },
+          "ns:lane_line_id": {
+            "visible": true
+          },
+          "ns:map_cross_walk": {
+            "visible": true
+          },
+          "ns:map_lane_line": {
+            "visible": true
+          },
+          "ns:map_stop_line": {
+            "visible": true
+          },
+          "selectedIdVariable": "",
+          "ns:": {
+            "visible": true
+          }
+        },
+        "/localization/odomstate_info_marker": {
+          "visible": false
+        },
+        "/map/guidance_marker_marker": {
+          "visible": false
+        },
+        "/maplesslm/scene_navi_map_marker": {
+          "visible": true,
+          "ns:center_line_id": {
+            "visible": true
+          },
+          "namespaces": {
+            "center_line_id": {
+              "visible": true
+            },
+            "lane_centerline": {
+              "visible": true
+            },
+            "lane_id": {
+              "visible": true
+            },
+            "lane_line_id": {
+              "visible": true
+            },
+            "map_cross_walk": {
+              "visible": true
+            },
+            "map_lane_line": {
+              "visible": true
+            },
+            "map_stop_line": {
+              "visible": true
+            },
+            "navitopo_center_line": {
+              "visible": false
+            },
+            "traffic_light_box": {
+              "visible": true
+            },
+            "traffic_light_text": {
+              "visible": true
+            }
+          },
+          "ns:lane_centerline": {
+            "visible": true
+          },
+          "ns:lane_id": {
+            "visible": true
+          },
+          "ns:lane_line_id": {
+            "visible": true
+          },
+          "ns:map_cross_walk": {
+            "visible": true
+          },
+          "ns:map_lane_line": {
+            "visible": true
+          },
+          "ns:map_stop_line": {
+            "visible": true
+          },
+          "ns:navitopo_center_line": {
+            "visible": false
+          },
+          "ns:traffic_light_box": {
+            "visible": true
+          },
+          "ns:traffic_light_text": {
+            "visible": true
+          }
+        },
+        "/perception/center_camera_fov120/object_marker": {
+          "visible": false
+        },
+        "/perception/center_camera_fov30/object_marker": {
+          "visible": false
+        },
+        "/perception/fusion/gop_object_marker": {
+          "visible": false
+        },
+        "/perception/fusion/object_marker": {
+          "visible": false
+        },
+        "/perception/lidar_gop/object_marker": {
+          "visible": false
+        },
+        "/perception/lidar/deepnet_objects_marker": {
+          "visible": false
+        },
+        "/perception/lidar/rulebase_objects_marker": {
+          "visible": false
+        },
+        "/perception/nv_cameras/object_marker": {
+          "visible": false
+        },
+        "/perception/nv_cameras/occ_info_grid": {
+          "visible": false
+        },
+        "/perception/nv_cameras/occ_info_marker": {
+          "visible": false
+        },
+        "/perception/nv_cameras/occ_info_model_grid": {
+          "visible": false
+        },
+        "/perception/nv_cameras/occ_info_model_marker": {
+          "visible": false
+        },
+        "/perception/nv_cameras/road_geometry_marker": {
+          "visible": false,
+          "ns:perception_centerline": {
+            "visible": true
+          },
+          "namespaces": {
+            "perception_centerline": {
+              "visible": true
+            },
+            "perception_cross_walk": {
+              "visible": true
+            },
+            "perception_lane_line": {
+              "visible": true
+            },
+            "perception_stop_line": {
+              "visible": true
+            },
+            "road_marker_results": {
+              "visible": true
+            }
+          },
+          "ns:perception_cross_walk": {
+            "visible": true
+          },
+          "ns:perception_lane_line": {
+            "visible": true
+          },
+          "ns:perception_stop_line": {
+            "visible": true
+          },
+          "ns:road_marker_results": {
+            "visible": true
+          }
+        },
+        "/prediction/objects_marker": {
+          "visible": false
+        },
+        "/prediction/objects_vd_marker": {
+          "visible": false
+        },
+        "/scenario_model/reference_lanes_marker": {
+          "visible": false,
+          "color": "#3201f6ff"
+        },
+        "/sensor/camera/center_camera_fov120/encode_video": {
+          "visible": false
+        },
+        "/sensor/camera/center_camera_fov30/encode_video": {
+          "visible": false
+        },
+        "/sensor/radar_marker_marker": {
+          "visible": false
+        },
+        "/state/state_info_marker": {
+          "visible": true
+        },
+        "/vehicle/body_marker": {
+          "visible": false
+        },
+        "/ehr/ldmap/centerline": {
+          "visible": true,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo"
+        },
+        "/ehr/ldmap/crosswalk": {
+          "visible": true,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo"
+        },
+        "/ehr/ldmap/laneline": {
+          "visible": true,
+          "colorField": "rgba",
+          "colorMode": "rgba",
+          "colorMap": "turbo"
+        },
+        "/ehr/ldmap/stopline": {
+          "visible": true,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo"
+        },
+        "/map/guidance_marker": {
+          "visible": true
+        },
+        "/maplesslm/scene_navi_map_online/centerline": {
+          "visible": true,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo",
+          "pointSize": 7.4
+        },
+        "/maplesslm/scene_navi_map_online/crosswalk": {
+          "visible": true,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo"
+        },
+        "/maplesslm/scene_navi_map_online/laneline": {
+          "visible": true,
+          "colorField": "rgba",
+          "colorMode": "rgba",
+          "colorMap": "turbo"
+        },
+        "/maplesslm/scene_navi_map_online/stopline": {
+          "visible": true,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo"
+        },
+        "/maplesslm/scene_navi_map/centerline": {
+          "visible": true,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo"
+        },
+        "/maplesslm/scene_navi_map/crosswalk": {
+          "visible": true,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo"
+        },
+        "/maplesslm/scene_navi_map/laneline": {
+          "visible": true,
+          "colorField": "rgba",
+          "colorMode": "rgba",
+          "colorMap": "turbo",
+          "pointSize": 7.1
+        },
+        "/maplesslm/scene_navi_map/stopline": {
+          "visible": true,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo"
+        },
+        "/perception/fusion/objects_marker": {
+          "visible": false
+        },
+        "/perception/nv_cameras/occ_info": {
+          "visible": false
+        },
+        "/perception/nv_cameras/road_geometry/crosswalk": {
+          "visible": true,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo"
+        },
+        "/perception/nv_cameras/road_geometry/laneline": {
+          "visible": true,
+          "colorField": "rgba",
+          "colorMode": "rgba",
+          "colorMap": "turbo"
+        },
+        "/perception/nv_cameras/road_geometry/marker_results": {
+          "visible": true
+        },
+        "/perception/nv_cameras/road_geometry/stopline": {
+          "visible": true,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo"
+        },
+        "/planning/trajectory_marker": {
+          "visible": true
+        },
+        "/prediction/objects_yx_marker": {
+          "visible": true,
+          "ns:prediction_236119": {
+            "visible": true
+          },
+          "namespaces": {
+            "prediction_236119": {
+              "visible": true
+            }
+          }
+        },
+        "/sensor/camera/center_camera_fov120/encode_compressed_image": {
+          "visible": true
+        },
+        "/sensor/camera/center_camera_fov30/encode_compressed_image": {
+          "visible": true
+        },
+        "/sensor/radar_marker": {
+          "visible": false
+        },
+        "/maplesslm/scene_navi_map_online_marker": {
+          "visible": false
+        },
+        "/planning/trajectory_marker_marker": {
+          "visible": true
+        },
+        "/planning/guidance_marker_marker": {
+          "visible": true
+        }
+      },
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "synchronize": false,
+      "imageMode": {}
+    },
+    "RawMessages!28eeygj": {
+      "expansion": {
+        "roadStructure": "e",
+        "lanes~roadStructure": "e"
+      },
+      "defaultExpanded": false,
+      "topicPath": "/maplesslm/scene_navi_map"
+    },
+    "Plot!m96hwb": {
+      "paths": [
+        {
+          "value": "/sensor/ins_location.longitude",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "showLine": true,
+          "color": "#4e98e2",
+          "id": "fc67419b-9f70-4d0e-9e85-1a985b9bb3f4"
+        },
+        {
+          "timestampMethod": "receiveTime",
+          "value": "/sensor/ins_location.latitude",
+          "enabled": false,
+          "color": "#f5774d",
+          "id": "61cc8993-9826-4811-8d6c-ad3a6fbb2b24"
+        }
+      ]
+    },
+    "Image!2zdizmc": {
+      "cameraState": {
+        "distance": 20,
+        "perspective": true,
+        "phi": 60,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "thetaOffset": 60,
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {},
+      "layers": {},
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "synchronize": false,
+      "imageMode": {
+        "imageTopic": "/sensor/camera/center_camera_fov120/encode_video"
+      }
+    },
+    "StateTransitions!3zzc4c7": {
+      "paths": [
+        {
+          "value": "/maplesslm/scene_navi_map.roadStructure.mapHeader.mapType",
+          "timestampMethod": "receiveTime",
+          "customStates": {
+            "type": "discrete",
+            "states": []
+          },
+          "id": "9673b66f-550e-4d65-9590-6b1a34c50fd5"
+        },
+        {
+          "value": "/maplesslm/scene_navi_map.vehicleState.curLaneId",
+          "timestampMethod": "receiveTime",
+          "customStates": {
+            "type": "discrete",
+            "states": []
+          },
+          "id": "2ea204cc-2cfe-4bc5-9f09-3c90e3242b2f"
+        },
+        {
+          "value": "/sensor/ins.statusInfo",
+          "timestampMethod": "receiveTime",
+          "customStates": {
+            "type": "discrete",
+            "states": []
+          },
+          "id": "d26f45b9-cc51-43db-9696-c980bc706db3"
+        },
+        {
+          "value": "/sensor/ins_location.statusInfo",
+          "timestampMethod": "receiveTime",
+          "customStates": {
+            "type": "discrete",
+            "states": []
+          },
+          "id": "26aa55ec-1dde-4466-9069-1f826d755eed"
+        },
+        {
+          "value": "/localization/odomstate_info.debugInfo",
+          "timestampMethod": "receiveTime",
+          "customStates": {
+            "type": "discrete",
+            "states": []
+          },
+          "id": "afbed47a-3200-47ae-849c-7f606b82e21b"
+        },
+        {
+          "value": "/amap/nav_realtime/info.naviType",
+          "timestampMethod": "receiveTime",
+          "customStates": {
+            "type": "discrete",
+            "states": []
+          },
+          "id": "949514f3-d582-474b-9161-ea755d5a3f75"
+        }
+      ],
+      "isSynced": true,
+      "showLegend": false,
+      "xAxisDisplayMethod": "relative"
+    },
+    "Plot!3s1lqo1": {
+      "paths": [
+        {
+          "value": "/canbus/vehicle_report.chassis.vehicleMps",
+          "enabled": false,
+          "timestampMethod": "receiveTime",
+          "showLine": true,
+          "color": "#4e98e2",
+          "id": "9b4695fa-9274-4ce2-b875-1a4ad522489f"
+        },
+        {
+          "value": "/canbus/vehicle_report.imu.accelX",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "showLine": true,
+          "color": "#f5774d",
+          "id": "7592307c-cb21-45a1-91f7-65378f6c24a9"
+        }
+      ]
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": {
+    "direction": "row",
+    "first": {
+      "first": "3D!18i6zy7",
+      "second": {
+        "direction": "column",
+        "second": "Plot!m96hwb",
+        "first": "RawMessages!28eeygj",
+        "splitPercentage": 67.5704989154013
+      },
+      "direction": "row",
+      "splitPercentage": 59.44307298573004
+    },
+    "second": {
+      "first": "Image!2zdizmc",
+      "second": {
+        "first": "StateTransitions!3zzc4c7",
+        "second": "Plot!3s1lqo1",
+        "direction": "column",
+        "splitPercentage": 43.79699248120299
+      },
+      "direction": "column",
+      "splitPercentage": 42.23669923995657
+    },
+    "splitPercentage": 53.58565737051792
+  }
+}

@@ -13,6 +13,7 @@
 th_workspace/
 ├── README.md          ← 唯一入口
 ├── docs/              文档，按主题分 7 类（01–07）+ figures/
+├── mapless-retest-handover-2026-11-27/  交接包快照（交付件；内容与 docs/07 同源）
 ├── scripts/           通用脚本；复测链路（A 出包 / B 点序 / C 空中心线 / D 错车道）全在 scripts/retest/
 ├── projects/          代码、数据、产出物（报告都在这里）
 ├── refs/              只读基线（交接材料、设计文档、厂家工具）

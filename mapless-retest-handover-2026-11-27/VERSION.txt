@@ -1,0 +1,42 @@
+mapless 复测与离线分析 交接包
+==============================
+
+导出日期     2026-11-27
+工作期间     2026-11-02 起，2026-11-27 归档
+交付对象     杰哥 / 后续接手 mapless 复测与离线分析的同学
+包名         mapless-retest-handover-2026-11-27
+
+验证环境（导出时本机实测）
+--------------------------
+OS            Ubuntu 20.04（Linux 5.15）
+Python        3.8.10（/usr/bin/python3），numpy 1.17.4，matplotlib 可用
+RSCL          rsclbag / rscl_channel / mainboard 在 PATH
+maplesslm     0.261124.0838+4982d4e.dirty（active 软链 /opt/senseauto_active/senseauto-maplesslm）
+运行注意      source env.bash 后需 export LD_LIBRARY_PATH=/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH
+              （3rdparty 里旧 liblapack.so.3 依赖不存在的 libgfortran.so.3）
+              /tmp/logs 若为 root 所有会刷 fd_ == nullptr，不影响结果；回放只用 1 倍速
+
+包内内容
+--------
+README-先读我.md       30 秒上手；AGENTS.md（给 AI/人的入口）、能力清单.md（7 项能力总表）
+01_交接说明/            4 份 md（交接事项、待跟踪、口径与经验、融合定位框架参考）
+02_工具与脚本/retest/  复测四流（A 出 fix 包 / B 点序 / C 空中心线 / D 错车道）+ 安装与判读脚本 + README
+02_工具与脚本/reports/ 三份离线报告（绑定 / 中线偏差 / 帧间连续性）+ 三个公共库
+02_工具与脚本/foxglove/ Foxglove 布局（RSCLbag 默认版 2026-11-24）：3D/图像/状态转换/曲线
+03_使用说明/            新机器准备、复测链路、三份报告用法、已知坑
+03_使用说明/Claude-skill-可选/  Claude Code 用的 skill 副本（可选）
+04_成果与报告/          7 类报告（md + 逐帧 CSV + PNG），覆盖 00219/00356/00421/00055、
+                        00205/00375/00002、点序 7 份、错车道 2 包、导航 6 问题、00262/00260
+05_案例库与数据索引/    经典问题总表 + 数据/报告索引
+
+不在包内
+--------
+- RViz 可视化工程（C++ 节点、模型、编译产物）——留在原工作空间；
+- 原始 rsclbag 与 -fix 包——见 05_案例库与数据索引/索引.md「数据在哪」；
+- 工作日志、学习笔记、git 历史、个人配置。
+
+校验
+----
+解压后执行：sha256sum -c SHA256SUMS
+Windows 建议用 7-Zip 解压（中文文件名 + 可执行位）；解压后如 .sh 无执行位：
+  find . -name '*.sh' -exec chmod +x {} \;
