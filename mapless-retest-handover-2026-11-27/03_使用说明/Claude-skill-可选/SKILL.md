@@ -112,9 +112,9 @@ bash 02_工具与脚本/retest/check_lane_match.sh "<包>" --events /tmp/lm.tsv 
 
 | 报告 | 脚本 | 产物目录 |
 |---|---|---|
-| ①-B 绑定结论 | `binding_report.py` | `04_成果与报告/绑定结论/` |
-| ②-B 中线偏差 | `centerline_report.py` | `04_成果与报告/中线偏差/<包名>/` |
-| ②-C 帧间连续性 | `centerline_continuity.py` | `04_成果与报告/帧间连续性/<包名>/` |
+| ①-B 绑定结论 | `binding_report.py` | `04_成果与报告/01_绑定结论/` |
+| ②-B 中线偏差 | `centerline_report.py` | `04_成果与报告/02_中线偏差/<包名>/` |
+| ②-C 帧间连续性 | `centerline_continuity.py` | `04_成果与报告/03_帧间连续性/<包名>/` |
 
 - 跑之前 source 模块 env 并 `export LD_LIBRARY_PATH=/lib/x86_64-linux-gnu:$LD_LIBRARY_PATH`
   （否则 numpy 崩在 `libgfortran.so.3`，见 troubleshooting）。
